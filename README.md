@@ -37,6 +37,10 @@
 - 계산 과정 상세 표시(공식 대입값)
 - 단위 전환 시 입력값 자동 환산 (예: 360 kcal/100g ↔ 3,600 kcal/kg)
 - 급여 팁, 자주 묻는 질문, 참고용·수의사 상담 면책 안내
+- **맞춤 사료 찾기 & 성분 비교**: 포함할 성분 / 제외할 성분(알러지) 칩 필터 + 사료 종류(건사료·에어드라이·습식) 필터
+- 필터 결과 사료 카드: 브랜드·제품명, kcal/100g, 조단백·조지방(건물/원물 기준 표기), 태그, 체중 입력 시 **하루 권장 급여량(약 OO g)**, ‘이 사료로 계산하기’(위 계산기에 즉시 반영)·‘비교 담기’·‘쿠팡에서 보기’
+- **사료 성분 비교표(최대 4종)**: 종류, 열량, 하루 권장량, 조단백·조지방(DM 여부), 주요 성분 태그, 쿠팡 가격 보기 — 개별 빼기·전체 비우기 지원
+- 쿠팡 파트너스 대가성 문구(본문 하단·푸터) 및 GitHub 저장소(소유자) 명시
 - SEO 기본 세팅: `<title>`, meta description, canonical, Open Graph, Twitter Card, JSON-LD(WebApplication·FAQPage), `robots.txt`, `sitemap.xml`
 
 ## 파일 구성
@@ -44,7 +48,7 @@
 ```
 index.html          계산기 페이지 (구조·메타 태그·JSON-LD)
 styles.css          반응형 스타일
-app.js              계산 로직·입력 검증·실시간 렌더링·사료 검색 콤보박스
+app.js              계산 로직·입력 검증·실시간 렌더링·사료 검색 콤보박스·성분 필터·비교표·쿠팡 링크 설정
 foods.js            사료 열량 DB (44종) — 브랜드·제품명·kcal/100g·조단백·조지방·태그·출처
 favicon.svg         파비콘
 apple-touch-icon.png  iOS 홈 화면 아이콘
@@ -65,8 +69,27 @@ sitemap.xml         사이트맵
 | `category` | 건사료 / 에어드라이 / 습식 |
 | `tags` | 확인된 주요 단백질원·곡물·그레인프리 여부 |
 | `note` / `source` | 참고 메모·값을 확인한 페이지 URL |
+| `coupangUrl` | (선택) 쿠팡 파트너스 승인 후 이 사료에 연결할 단축 URL |
 
 수록 값은 제조사 공식 페이지·공식 수입사·국내 등록성분 자료에서 확인한 것이며, 리뉴얼에 따라 달라질 수 있습니다.
+
+## 쿠팡 파트너스 링크 연결 방법
+
+`app.js` 맨 위의 `COUPANG_CONFIG` 한 곳에서 관리합니다.
+
+```js
+var COUPANG_CONFIG = {
+  searchBase: 'https://www.coupang.com/np/search?component=&q=',
+  partnerTag: '',        // (선택) 파트너스 추적 파라미터
+  links: {               // 사료 id → 파트너스 단축 URL 매핑
+    // 'rc-mini-adult': 'https://link.coupang.com/a/xxxxxx',
+  }
+};
+```
+
+우선순위: `foods.js`의 해당 사료 `coupangUrl` → `COUPANG_CONFIG.links[id]` → 쿠팡 검색 URL(브랜드+제품명).
+모든 링크는 `rel="nofollow sponsored noopener"` + 새 창으로 열립니다.
+승인 전에는 검색 URL로 연결되며, 승인 후에는 `links`에 단축 URL만 채우면 사이트 전체가 자동 교체됩니다.
 
 ## 면책
 
