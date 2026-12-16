@@ -247,12 +247,297 @@
     el.calorie.value = DEFAULTS.calorie;
     setRadio('meals', DEFAULTS.meals);
     syncUnitFields();
+    clearFeedSelection();
+    if (feedSearch) feedSearch.value = '';
     update();
     el.weight.focus();
   }
 
+  /* ───────── 사료 검색·선택 (foods.js) ───────── */
+  var FEEDS = (window.DOG_FOODS || []).slice();
+  var feedSearch = $('feed-search');
+  var feedList = $('feed-list');
+  var feedSelectedBox = $('feed-selected');
+  var feedClearBtn = $('feed-clear');
+  var feedPicker = $('feed-picker');
+  var FEED_LIMIT = 40;
+  var feedState = { selectedId: null, active: -1, options: [], open: false };
+
+  function findFood(id) {
+    for (var i = 0; i < FEEDS.length; i++) {
+      if (FEEDS[i].id === id) return FEEDS[i];
+    }
+    return null;
+  }
+
+  function fmtNum(n) { return String(Math.round(n * 10) / 10); }
+
+  /* 현재 단위(kcal/100g ↔ kcal/kg)로 환산한 값 */
+  function foodUnitValue(food) {
+    return currentUnit === 'kg'
+      ? Math.round(food.kcalPer100g * 100) / 10
+      : food.kcalPer100g;
+  }
+
+  function normText(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
+
+  function filterFeeds(query) {
+    var q = normText(query);
+    if (!q) return FEEDS.slice();
+    var out = [];
+    for (var i = 0; i < FEEDS.length; i++) {
+      var f = FEEDS[i];
+      var hay = normText(f.brand + f.name + (f.brandEn || '') + (f.note || '') + (f.tags || []).join('') + f.category);
+      if (hay.indexOf(q) !== -1) out.push(f);
+    }
+    out.sort(function (a, b) {
+      var an = normText(a.brand + a.name);
+      var bn = normText(b.brand + b.name);
+      var as = an.indexOf(q) === 0 ? 0 : 1;
+      var bs = bn.indexOf(q) === 0 ? 0 : 1;
+      return as - bs;
+    });
+    return out;
+  }
+
+  function closeFeedList() {
+    feedList.hidden = true;
+    feedState.open = false;
+    feedState.active = -1;
+    feedSearch.setAttribute('aria-expanded', 'false');
+    feedSearch.removeAttribute('aria-activedescendant');
+  }
+
+  function setActive(index) {
+    var opts = feedList.querySelectorAll('.feed-option');
+    if (!opts.length) return;
+    if (index < 0) index = opts.length - 1;
+    if (index >= opts.length) index = 0;
+    feedState.active = index;
+    for (var i = 0; i < opts.length; i++) {
+      if (i === index) opts[i].classList.add('is-active');
+      else opts[i].classList.remove('is-active');
+    }
+    feedSearch.setAttribute('aria-activedescendant', opts[index].id);
+    if (opts[index].scrollIntoView) {
+      try { opts[index].scrollIntoView({ block: 'nearest' }); } catch (e) { }
+    }
+  }
+
+  function makeOption(kind, food, index) {
+    var li = document.createElement('li');
+    li.className = 'feed-option' + (kind === 'direct' ? ' is-direct' : '');
+    li.id = 'feed-opt-' + index;
+    li.setAttribute('role', 'option');
+    li.setAttribute('aria-selected', String(kind !== 'direct' && feedState.selectedId === food.id));
+    li.dataset.index = String(index);
+
+    var main = document.createElement('span');
+    main.className = 'feed-option-main';
+    if (kind === 'direct') {
+      var nm = document.createElement('span');
+      nm.className = 'feed-option-name';
+      nm.textContent = '직접 입력 (포장지 열량 그대로 입력)';
+      main.appendChild(nm);
+    } else {
+      var br = document.createElement('span');
+      br.className = 'feed-option-brand';
+      br.textContent = food.brand + ' · ' + food.category;
+      var name = document.createElement('span');
+      name.className = 'feed-option-name';
+      name.textContent = food.name;
+      main.appendChild(br);
+      main.appendChild(name);
+    }
+    li.appendChild(main);
+
+    if (kind !== 'direct') {
+      var meta = document.createElement('span');
+      meta.className = 'feed-option-meta';
+      meta.textContent = fmtNum(food.kcalPer100g) + ' kcal';
+      li.appendChild(meta);
+    }
+
+    li.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+    li.addEventListener('click', function () {
+      if (kind === 'direct') chooseDirectFood();
+      else chooseFood(food.id);
+    });
+
+    feedState.options.push({ kind: kind, food: food });
+    return li;
+  }
+
+  function renderFeedList(query) {
+    var matches = filterFeeds(query);
+    var shown = matches.slice(0, FEED_LIMIT);
+    feedList.innerHTML = '';
+    feedState.options = [];
+
+    feedList.appendChild(makeOption('direct', null, 0));
+    for (var i = 0; i < shown.length; i++) {
+      feedList.appendChild(makeOption('feed', shown[i], i + 1));
+    }
+
+    var note = document.createElement('li');
+    note.setAttribute('role', 'presentation');
+    if (!shown.length) {
+      note.className = 'feed-empty';
+      note.textContent = '검색 결과가 없어요. 아래 칸에 포장지 열량을 직접 입력해 주세요.';
+    } else {
+      note.className = 'feed-more';
+      note.textContent = matches.length > shown.length
+        ? '결과 ' + matches.length + '개 중 ' + shown.length + '개 표시 · 검색어를 더 입력해 좁혀 보세요'
+        : '사료 ' + matches.length + '개';
+    }
+    feedList.appendChild(note);
+
+    feedList.hidden = false;
+    feedState.open = true;
+    feedSearch.setAttribute('aria-expanded', 'true');
+    setActive(shown.length ? 1 : 0);
+  }
+
+  function renderFeedSelected() {
+    var food = feedState.selectedId ? findFood(feedState.selectedId) : null;
+    feedSelectedBox.innerHTML = '';
+    if (!food) {
+      feedSelectedBox.hidden = true;
+      feedClearBtn.hidden = true;
+      return;
+    }
+    feedClearBtn.hidden = false;
+
+    var line1 = document.createElement('div');
+    var nameEl = document.createElement('strong');
+    nameEl.textContent = food.brand + ' ' + food.name;
+    line1.appendChild(nameEl);
+    feedSelectedBox.appendChild(line1);
+
+    var line2 = document.createElement('div');
+    line2.textContent = fmtNum(food.kcalPer100g) + ' kcal/100g (' +
+      nf.format(Math.round(food.kcalPer100g * 10)) + ' kcal/kg) · 조단백 ' +
+      fmtNum(food.protein) + '% · 조지방 ' + fmtNum(food.fat) + '%' +
+      (food.basis === 'DM' ? ' (건물 기준)' : '') + ' · ' + food.category;
+    feedSelectedBox.appendChild(line2);
+
+    if (food.note) {
+      var line3 = document.createElement('div');
+      line3.textContent = food.note;
+      feedSelectedBox.appendChild(line3);
+    }
+
+    if (food.tags && food.tags.length) {
+      var wrap = document.createElement('div');
+      wrap.className = 'feed-tags';
+      for (var t = 0; t < food.tags.length; t++) {
+        var tag = document.createElement('span');
+        tag.className = 'feed-tag';
+        tag.textContent = food.tags[t];
+        wrap.appendChild(tag);
+      }
+      feedSelectedBox.appendChild(wrap);
+    }
+
+    feedSelectedBox.hidden = false;
+  }
+
+  function chooseFood(id) {
+    var food = findFood(id);
+    if (!food) return;
+    feedState.selectedId = id;
+    el.calorie.value = fmtNum(foodUnitValue(food));
+    closeFeedList();
+    feedSearch.value = '';
+    renderFeedSelected();
+    update();
+  }
+
+  function chooseDirectFood() {
+    feedState.selectedId = null;
+    renderFeedSelected();
+    closeFeedList();
+    feedSearch.value = '';
+    el.calorie.focus();
+    if (el.calorie.select) el.calorie.select();
+  }
+
+  function clearFeedSelection() {
+    if (!feedState.selectedId) return;
+    feedState.selectedId = null;
+    renderFeedSelected();
+  }
+
+  /* 사용자가 숫자를 직접 수정하면 선택 상태를 해제 */
+  function syncSelectionWithCalorie() {
+    if (!feedState.selectedId) return;
+    var food = findFood(feedState.selectedId);
+    if (!food) { clearFeedSelection(); return; }
+    var raw = el.calorie.value.trim();
+    var v = Number(raw);
+    if (raw === '' || !isFinite(v) || Math.abs(v - foodUnitValue(food)) > 1e-6) {
+      clearFeedSelection();
+    }
+  }
+
+  /* 선택된 사료의 값을 현재 단위로 다시 채움 (단위 전환 시) */
+  function reapplyFeedValue() {
+    if (!feedState.selectedId) return;
+    var food = findFood(feedState.selectedId);
+    if (!food) return;
+    el.calorie.value = fmtNum(foodUnitValue(food));
+  }
+
+  if (feedSearch && feedList && FEEDS.length) {
+    renderFeedSelected();
+
+    feedSearch.addEventListener('focus', function () {
+      if (!feedState.open) renderFeedList(feedSearch.value);
+    });
+    feedSearch.addEventListener('input', function () {
+      renderFeedList(feedSearch.value);
+    });
+    feedSearch.addEventListener('keydown', function (ev) {
+      var key = ev.key;
+      if (key === 'ArrowDown') {
+        ev.preventDefault();
+        if (!feedState.open) renderFeedList(feedSearch.value);
+        else setActive(feedState.active + 1);
+      } else if (key === 'ArrowUp') {
+        ev.preventDefault();
+        if (!feedState.open) renderFeedList(feedSearch.value);
+        else setActive(feedState.active - 1);
+      } else if (key === 'Enter') {
+        if (!feedState.open) return;
+        ev.preventDefault();
+        var target = feedState.options[feedState.active] || feedState.options[0];
+        if (!target) return;
+        if (target.kind === 'direct') chooseDirectFood();
+        else chooseFood(target.food.id);
+      } else if (key === 'Escape') {
+        if (feedState.open) { ev.preventDefault(); closeFeedList(); }
+      } else if (key === 'Tab') {
+        closeFeedList();
+      }
+    });
+
+    feedClearBtn.addEventListener('click', function () {
+      clearFeedSelection();
+      feedSearch.focus();
+    });
+
+    document.addEventListener('click', function (ev) {
+      if (!feedState.open) return;
+      if (feedPicker && feedPicker.contains(ev.target)) return;
+      closeFeedList();
+    });
+  }
+
   el.weight.addEventListener('input', update);
-  el.calorie.addEventListener('input', update);
+  el.calorie.addEventListener('input', function () {
+    syncSelectionWithCalorie();
+    update();
+  });
   el.state.addEventListener('change', update);
   el.reset.addEventListener('click', resetAll);
 
@@ -267,6 +552,7 @@
       if (!event.target.checked) return;
       convertCalorie(event.target.value);
       syncUnitFields();
+      reapplyFeedValue();
       update();
     });
   }

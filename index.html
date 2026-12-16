@@ -97,6 +97,14 @@
               "text": "4개월 미만은 ×3.0, 4~12개월은 ×2.0을 적용해요. 성장기에는 개월령과 체중에 따라 필요 열량이 빠르게 변하므로 체중을 자주 재고 급여량을 조정해 주세요."
             }
           }
+          {
+            "@type": "Question",
+            "name": "사료 목록에 없는 사료는 어떻게 입력하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "검색창에 원하는 사료가 없으면 '직접 입력'을 고르고 포장지에 표시된 열량(대사에너지)을 그대로 입력하시면 됩니다. kcal/kg으로 표시돼 있다면 kcal/kg 탭을 선택해 그대로 넣어도 되고, 10으로 나누면 kcal/100g이 돼요. 수록된 사료는 국내·글로벌 인기 제품 44종의 제조사 표기 열량으로, 리뉴얼·라인업에 따라 달라질 수 있으니 포장지 표기를 최종 확인해 주세요."
+            }
+          }
         ]
       }
     ]
@@ -194,6 +202,26 @@
               <label><input type="radio" name="unit" value="kg"><span>kcal/kg</span></label>
             </div>
           </div>
+          <!-- 사료 선택 (검색 가능) -->
+          <p class="feed-label" id="feed-label-text">사료 선택 <span>(검색 가능)</span></p>
+          <div class="feed-picker" id="feed-picker">
+            <div class="feed-input-wrap">
+              <svg class="feed-search-icon" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="9" cy="9" r="5.6" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <input id="feed-search" type="text" role="combobox" aria-expanded="false" aria-controls="feed-list"
+                     aria-autocomplete="list" aria-labelledby="feed-label-text" autocomplete="off" autocapitalize="off" spellcheck="false"
+                     placeholder="브랜드·제품명 검색 (예: 로얄캐닌, 오리젠, 연어)">
+              <button type="button" class="feed-clear" id="feed-clear" aria-label="사료 선택 해제" hidden>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5 14.5 14.5M14.5 5.5 5.5 14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <ul class="feed-list" id="feed-list" role="listbox" aria-labelledby="feed-label-text" hidden></ul>
+            <p class="feed-selected" id="feed-selected" hidden></p>
+          </div>
+          <p class="feed-disclaimer">수록된 사료 열량은 제조사 표기 기준 참고값이며 리뉴얼·라인업에 따라 다를 수 있어 포장지 표기를 최종 확인해 주세요.</p>
+
           <div class="input-wrap">
             <input id="calorie" name="calorie" type="number" inputmode="decimal" step="1" min="1" max="1000"
                    value="360" autocomplete="off" aria-describedby="calorie-err calorie-help">
@@ -337,6 +365,11 @@
         </details>
 
         <details>
+          <summary>사료 목록에 없는 사료는 어떻게 입력하나요?</summary>
+          <p>검색창에 원하는 사료가 없으면 '직접 입력'을 고르고 포장지에 표시된 열량(대사에너지)을 그대로 입력하시면 됩니다. kcal/kg으로 표시돼 있다면 kcal/kg 탭을 선택해 그대로 넣어도 되고, 10으로 나누면 kcal/100g이 돼요. 수록된 사료는 국내·글로벌 인기 제품 44종의 제조사 표기 열량으로, 리뉴얼·라인업에 따라 달라질 수 있으니 포장지 표기를 최종 확인해 주세요.</p>
+        </details>
+
+        <details>
           <summary>성장기 강아지는 어떤 기준을 고르나요?</summary>
           <p>4개월 미만은 ×3.0, 4~12개월은 ×2.0을 적용해요. 성장기에는 개월령과 체중에 따라 필요 열량이 빠르게 변하므로 체중을 자주 재고 급여량을 조정해 주세요.</p>
         </details>
@@ -353,6 +386,7 @@
     <p class="footer-sub">참고용 정보이며 수의사의 진료를 대신하지 않습니다.</p>
   </footer>
 
+  <script src="foods.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

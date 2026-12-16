@@ -392,6 +392,170 @@ body {
 }
 .seg-meals span { padding: 12px 10px; font-size: .95rem; }
 
+/* ───── 사료 검색·선택 ───── */
+.feed-label {
+  margin: 14px 0 8px;
+  font-size: .9rem;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+.feed-label span {
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.feed-picker { position: relative; }
+.feed-input-wrap { position: relative; }
+.feed-input-wrap input {
+  width: 100%;
+  height: 52px;
+  padding: 0 46px 0 44px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  background: #FFFEFC;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 14px;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.feed-input-wrap input::placeholder { color: #B7A99F; font-weight: 500; }
+.feed-input-wrap input:hover { border-color: #D2BCA8; }
+.feed-input-wrap input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(222, 99, 40, .15);
+}
+.feed-search-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.feed-clear {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  width: 32px;
+  height: 32px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #F4ECE4;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.feed-clear:hover { background: var(--accent-soft); color: var(--accent-strong); }
+.feed-clear svg { width: 14px; height: 14px; }
+
+.feed-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 318px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+}
+.feed-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+.feed-option:hover,
+.feed-option.is-active { background: var(--accent-tint); }
+.feed-option[aria-selected="true"] { background: var(--accent-soft); }
+.feed-option-main { min-width: 0; }
+.feed-option-brand {
+  display: block;
+  font-size: .72rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--accent-strong);
+}
+.feed-option-name {
+  display: block;
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feed-option-meta {
+  flex: none;
+  font-size: .76rem;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.feed-option.is-direct .feed-option-name { color: var(--ink-2); }
+.feed-empty,
+.feed-more {
+  padding: 12px;
+  font-size: .82rem;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
+
+.feed-selected {
+  margin: 10px 0 0;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--accent-tint);
+  border: 1px solid #F6DDCA;
+  font-size: .83rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.feed-selected strong { color: var(--accent-strong); font-weight: 800; }
+.feed-selected .feed-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+.feed-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #EFD9C7;
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.feed-disclaimer {
+  margin: 8px 0 14px;
+  font-size: .78rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
 /* ───── 결과 카드 ───── */
 .live-pill {
   display: inline-flex;
