@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>강아지 사료 칼로리 계산기 | 하루 권장 칼로리·사료 급여량 계산</title>
-  <meta name="description" content="강아지 체중과 활동 상태로 RER·MER를 계산해 하루 권장 칼로리, 사료 급여량(g), 한 끼 양, 간식 허용량을 바로 알려주는 무료 계산기입니다. 가입 없이 모바일·PC에서 사용하세요.">
-  <meta name="keywords" content="강아지 사료량 계산기, 강아지 칼로리 계산기, 강아지 하루 사료량, RER, MER, 간식 칼로리">
+  <meta name="description" content="강아지 체중과 활동 상태로 하루 권장 칼로리·사료 급여량을 계산하고, 닭고기·곡물 같은 알러지 성분을 빼고 사료를 골라 열량·단백질·하루 급여량을 나란히 비교하는 무료 도구입니다. 가입 없이 모바일·PC에서 사용하세요.">
+  <meta name="keywords" content="강아지 사료량 계산기, 강아지 칼로리 계산기, 강아지 하루 사료량, 사료 성분 비교, 강아지 알러지 사료, 닭알러지 사료, 그레인프리 사료, RER, MER, 간식 칼로리">
   <meta name="robots" content="index,follow">
   <meta name="theme-color" content="#FBF5EE">
   <link rel="canonical" href="https://rlaharo.github.io/dog-calorie-calculator/">
@@ -30,7 +30,7 @@
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=20261216e">
+  <link rel="stylesheet" href="styles.css?v=20261216f">
 
   <script type="application/ld+json">
   {
@@ -104,6 +104,22 @@
               "@type": "Answer",
               "text": "검색창에 원하는 사료가 없으면 '직접 입력'을 고르고 포장지에 표시된 열량(대사에너지)을 그대로 입력하시면 됩니다. kcal/kg으로 표시돼 있다면 kcal/kg 탭을 선택해 그대로 넣어도 되고, 10으로 나누면 kcal/100g이 돼요. 수록된 사료는 국내·글로벌 인기 제품 44종의 제조사 표기 열량으로, 리뉴얼·라인업에 따라 달라질 수 있으니 포장지 표기를 최종 확인해 주세요."
             }
+          },
+          {
+            "@type": "Question",
+            "name": "닭 알러지가 있는 강아지는 사료를 어떻게 고르나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "'맞춤 사료 찾기 & 성분 비교'에서 제외할 성분에 닭고기를 고르면 닭고기가 표기된 사료가 목록에서 빠집니다. 여기에 포함할 성분으로 연어·양고기·사슴고기 같은 단일 단백질을 고르면 후보를 좁힐 수 있어요. 다만 표기 원료가 같아도 제조 라인 교차 오염이 있을 수 있으니, 알러지가 심한 아이는 원재료·제조 시설 표기를 제품 상세에서 직접 확인하고 수의사와 상담하세요."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "사료 가격은 어디서 확인하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "각 사료 카드와 비교표의 '쿠팡에서 보기' 버튼을 누르면 쿠팡에서 해당 브랜드·제품명으로 검색한 결과가 열립니다. 가격·배송 조건은 판매처에서 실시간으로 바뀌므로 링크에서 직접 확인해 주세요. 이 페이지는 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받을 수 있으며, 계산 결과나 추천 순서에는 영향을 주지 않습니다."
+            }
           }
         ]
       }
@@ -144,6 +160,7 @@
       </p>
       <h1>우리 아이 하루 사료,<br><span class="hl">얼마나 줄까요?</span></h1>
       <p class="hero-lead">체중과 활동 상태만 입력하면 <span class="nowrap">하루 권장 칼로리와</span> <span class="nowrap">사료 급여량을</span> 바로 계산해 드려요.</p>
+      <p class="hero-cta-wrap"><a class="hero-cta" href="#finder">닭 알러지·성분 필터로 사료 찾기 →</a></p>
     </section>
 
     <div class="layout">
@@ -303,6 +320,75 @@
       </section>
     </div>
 
+    <!-- ───────── 맞춤 사료 찾기 & 성분 비교 ───────── -->
+    <section class="finder" id="finder" aria-labelledby="finder-title">
+      <div class="card finder-card">
+        <div class="card-head finder-head">
+          <div>
+            <p class="finder-eyebrow">
+              <svg class="icon" aria-hidden="true"><use href="#i-paw"></use></svg>
+              성분 필터 · 알러지 제외
+            </p>
+            <h2 id="finder-title">맞춤 사료 찾기 &amp; 성분 비교</h2>
+          </div>
+          <button type="button" class="reset-btn" id="filter-reset">필터 초기화</button>
+        </div>
+        <p class="finder-lead">찾고 싶은 원료를 고르고, <strong>피해야 할 성분(알러지)</strong>을 빼면 조건에 맞는 사료만 남아요. 마음에 드는 사료는 <strong>비교 담기</strong>로 나란히 놓고 열량·단백질·하루 권장량을 견줘 보세요.</p>
+
+        <div class="filter-block">
+          <div class="filter-head">
+            <h3>포함할 성분</h3>
+            <span class="filter-hint">여러 개 고르면 그중 하나라도 들어간 사료를 보여드려요</span>
+          </div>
+          <div class="chip-row" id="include-chips" role="group" aria-label="포함할 성분"></div>
+        </div>
+
+        <div class="filter-block filter-block-ex">
+          <div class="filter-head">
+            <h3><span class="filter-warn" aria-hidden="true">!</span> 제외할 성분 (알러지)</h3>
+            <span class="filter-hint">고른 성분이 표기된 사료는 목록에서 바로 빼요</span>
+          </div>
+          <div class="chip-row chip-row-ex" id="exclude-chips" role="group" aria-label="제외할 성분"></div>
+        </div>
+
+        <div class="filter-block">
+          <div class="filter-head">
+            <h3>사료 종류</h3>
+          </div>
+          <div class="seg seg-cat" id="cat-chips" role="group" aria-label="사료 종류"></div>
+        </div>
+
+        <p class="finder-status" id="finder-status" role="status" aria-live="polite"></p>
+
+        <div class="food-grid" id="food-grid"></div>
+        <div class="food-empty" id="food-empty" hidden>
+          <p class="food-empty-title">조건에 맞는 사료가 없어요</p>
+          <p class="food-empty-desc">제외 성분을 하나 줄이거나 사료 종류를 ‘전체’로 바꿔 보세요.</p>
+        </div>
+
+        <p class="food-disclaimer">수록된 사료의 열량·조단백·조지방은 제조사·판매 페이지 표기 기준 참고값이며, 리뉴얼·라인업에 따라 달라질 수 있어요. 알러지가 있는 아이는 원재료 표기를 꼭 직접 확인하고 수의사와 상담하세요.</p>
+      </div>
+
+      <div class="card compare-card" id="compare" aria-labelledby="compare-title">
+        <div class="card-head">
+          <h2 id="compare-title">사료 성분 비교 <span class="compare-count" id="compare-count">0/4</span></h2>
+          <button type="button" class="reset-btn" id="compare-clear" hidden>전체 비우기</button>
+        </div>
+        <p class="compare-empty" id="compare-empty">아직 담은 사료가 없어요. 위 목록에서 <strong>비교 담기</strong>를 누르면 최대 4종까지 나란히 비교할 수 있어요.</p>
+        <div class="compare-body" id="compare-body" hidden></div>
+      </div>
+    </section>
+
+    <button type="button" class="compare-jump" id="compare-jump" hidden>
+      비교표 보기 <span id="compare-jump-count">0</span>
+    </button>
+
+    <!-- ───────── 쿠팡 파트너스 대가성 안내 ───────── -->
+    <aside class="affiliate-bar" id="affiliate" aria-label="쿠팡 파트너스 대가성 안내">
+      <svg class="icon" aria-hidden="true"><use href="#i-paw"></use></svg>
+      <p>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
+    </aside>
+
     <!-- ───────── 면책 안내 ───────── -->
     <section class="notice" aria-labelledby="notice-title">
       <span class="notice-icon" aria-hidden="true">!</span>
@@ -373,6 +459,16 @@
           <summary>성장기 강아지는 어떤 기준을 고르나요?</summary>
           <p>4개월 미만은 ×3.0, 4~12개월은 ×2.0을 적용해요. 성장기에는 개월령과 체중에 따라 필요 열량이 빠르게 변하므로 체중을 자주 재고 급여량을 조정해 주세요.</p>
         </details>
+
+        <details>
+          <summary>닭 알러지가 있는 강아지는 사료를 어떻게 고르나요?</summary>
+          <p>'맞춤 사료 찾기 &amp; 성분 비교'에서 <strong>제외할 성분</strong>에 닭고기를 고르면 닭고기가 표기된 사료가 목록에서 빠집니다. 거기에 <strong>포함할 성분</strong>으로 연어·양고기·사슴고기 같은 단일 단백질을 고르면 후보를 더 좁힐 수 있어요. 다만 표기 원료가 같아도 제조 라인 교차 오염이 있을 수 있으니, 알러지가 심한 아이는 원재료·제조 시설 표기를 제품 상세에서 직접 확인하고 수의사와 상담하세요.</p>
+        </details>
+
+        <details>
+          <summary>사료 가격은 어디서 확인하나요?</summary>
+          <p>각 사료 카드와 비교표의 <strong>쿠팡에서 보기</strong> 버튼을 누르면 쿠팡에서 해당 브랜드·제품명으로 검색한 결과가 열립니다. 가격·배송 조건은 판매처에서 실시간으로 바뀌므로 링크에서 직접 확인해 주세요. 이 페이지는 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받을 수 있으며, 계산 결과나 추천 순서에는 영향을 주지 않습니다.</p>
+        </details>
       </article>
     </div>
 
@@ -384,9 +480,14 @@
   <footer class="site-footer">
     <p>강아지 사료 칼로리 계산기 · 입력한 값은 서버로 전송되지 않고 브라우저 안에서만 계산됩니다.</p>
     <p class="footer-sub">참고용 정보이며 수의사의 진료를 대신하지 않습니다.</p>
+    <p class="affiliate-line">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
+    <p class="footer-links">
+      <a href="https://github.com/rlaharo/dog-calorie-calculator" target="_blank" rel="noopener">GitHub 저장소 · rlaharo/dog-calorie-calculator</a>
+    </p>
+    <p class="footer-owner">만든 사람 · 운영: rlaharo (하로) · © 2026</p>
   </footer>
 
-  <script src="foods.js?v=20261216e" defer></script>
-  <script src="app.js?v=20261216e" defer></script>
+  <script src="foods.js?v=20261216f" defer></script>
+  <script src="app.js?v=20261216f" defer></script>
 </body>
 </html>

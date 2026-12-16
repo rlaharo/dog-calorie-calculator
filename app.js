@@ -3,6 +3,27 @@
    MER = RER × 활동 계수
    하루 사료량(g) = MER ÷ 사료 칼로리(kcal/100g) × 100
 */
+
+/* ───────── 쿠팡 파트너스 중앙 설정 ─────────
+   · links[foodId] : 파트너스 최종 승인 후 발급되는 단축 URL(link.coupang.com/a/...)을
+                     사료 id 로 매핑해 두면 그 링크를 우선 사용합니다.
+   · foods.js 의 개별 사료에 coupangUrl 필드가 있으면 그 값이 가장 먼저 쓰입니다.
+   · 둘 다 없으면 브랜드+제품명으로 쿠팡 검색 결과에 연결합니다.
+*/
+var COUPANG_CONFIG = {
+  searchBase: 'https://www.coupang.com/np/search?component=&q=',
+  partnerTag: '',
+  links: {}
+};
+
+function coupangHref(food) {
+  if (!food) return COUPANG_CONFIG.searchBase;
+  if (food.coupangUrl) return food.coupangUrl;
+  if (COUPANG_CONFIG.links && COUPANG_CONFIG.links[food.id]) return COUPANG_CONFIG.links[food.id];
+  var url = COUPANG_CONFIG.searchBase + encodeURIComponent((food.brand + ' ' + food.name).trim());
+  if (COUPANG_CONFIG.partnerTag) url += '&tag=' + encodeURIComponent(COUPANG_CONFIG.partnerTag);
+  return url;
+}
 (function () {
   'use strict';
 
@@ -69,6 +90,7 @@
   if (!el.weight || !el.state || !el.calorie) return;
 
   var currentUnit = DEFAULTS.unit;
+  var amountRefresher = null;
 
   var nf = new Intl.NumberFormat('ko-KR');
   var nf1 = new Intl.NumberFormat('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -114,6 +136,7 @@
     el.emptyTitle.textContent = title;
     el.emptyDesc.textContent = desc;
     el.srSummary.textContent = '';
+    if (amountRefresher) amountRefresher();
   }
 
   function syncUnitFields() {
@@ -237,6 +260,8 @@
     el.srSummary.textContent =
       '하루 권장 사료량 약 ' + fmtG(dailyG) + '그램, 한 끼 ' + fmtG(perMealG) + '그램, ' + meals + '회 기준. ' +
       '기초대사량 ' + fmtInt(rer) + ' 킬로칼로리, 하루 권장 칼로리 ' + fmtInt(mer) + ' 킬로칼로리, 간식 허용량 ' + fmtInt(treats) + ' 킬로칼로리.';
+
+    if (amountRefresher) amountRefresher();
   }
 
   function resetAll() {
@@ -558,6 +583,494 @@
       reapplyFeedValue();
       update();
     });
+  }
+
+  /* ═════════ 2단계: 성분 필터 · 사료 비교 · 쿠팡 연결 ═════════ */
+  var TAG_IMPLIES = { '생선': ['연어'] };      // 생선을 고르면 연어 표기도 함께 포함/제외
+  var FINDER_CATS = ['전체', '건사료', '에어드라이', '습식'];
+  var MAX_COMPARE = 4;
+
+  var finderEl = {
+    includeChips: $('include-chips'),
+    excludeChips: $('exclude-chips'),
+    catChips: $('cat-chips'),
+    status: $('finder-status'),
+    grid: $('food-grid'),
+    empty: $('food-empty'),
+    filterReset: $('filter-reset'),
+    compareCard: $('compare'),
+    compareBody: $('compare-body'),
+    compareEmpty: $('compare-empty'),
+    compareCount: $('compare-count'),
+    compareClear: $('compare-clear'),
+    jump: $('compare-jump'),
+    jumpCount: $('compare-jump-count')
+  };
+
+  var filterState = { include: [], exclude: [], category: '전체' };
+  var compareState = [];
+  var lastMatch = { shown: 0, total: FEEDS.length };
+  var noteTimer = null;
+
+  function mkEl(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function foodTags(food) { return (food && food.tags) || []; }
+
+  function foodHasTag(food, tag) {
+    var tags = foodTags(food);
+    if (tags.indexOf(tag) !== -1) return true;
+    var implied = TAG_IMPLIES[tag];
+    if (implied) {
+      for (var i = 0; i < implied.length; i++) {
+        if (tags.indexOf(implied[i]) !== -1) return true;
+      }
+    }
+    return false;
+  }
+
+  function matchesFilter(food) {
+    if (filterState.category !== '전체' && food.category !== filterState.category) return false;
+    var i;
+    for (i = 0; i < filterState.exclude.length; i++) {
+      if (foodHasTag(food, filterState.exclude[i])) return false;
+    }
+    if (!filterState.include.length) return true;
+    for (i = 0; i < filterState.include.length; i++) {
+      if (foodHasTag(food, filterState.include[i])) return true;
+    }
+    return false;
+  }
+
+  /* ── 필터 칩 ── */
+  function buildFilters() {
+    var seen = {};
+    var tags = [];
+    for (var i = 0; i < FEEDS.length; i++) {
+      var t = foodTags(FEEDS[i]);
+      for (var j = 0; j < t.length; j++) {
+        if (!seen[t[j]]) { seen[t[j]] = 1; tags.push(t[j]); }
+      }
+    }
+    var order = ['닭고기', '오리', '소고기', '양고기', '연어', '생선', '칠면조', '사슴고기', '돼지고기', '계란', '곡물', '그레인프리'];
+    var ordered = [];
+    for (var k = 0; k < order.length; k++) {
+      if (seen[order[k]]) ordered.push(order[k]);
+    }
+    for (var m = 0; m < tags.length; m++) {
+      if (ordered.indexOf(tags[m]) === -1) ordered.push(tags[m]);
+    }
+
+    if (finderEl.includeChips) {
+      for (var a = 0; a < ordered.length; a++) finderEl.includeChips.appendChild(buildTagChip(ordered[a], 'include'));
+    }
+    if (finderEl.excludeChips) {
+      for (var b = 0; b < ordered.length; b++) finderEl.excludeChips.appendChild(buildTagChip(ordered[b], 'exclude'));
+    }
+    if (finderEl.catChips) {
+      for (var c = 0; c < FINDER_CATS.length; c++) finderEl.catChips.appendChild(buildCatChip(FINDER_CATS[c]));
+    }
+  }
+
+  function buildTagChip(tag, kind) {
+    var btn = mkEl('button', 'chip', tag);
+    btn.type = 'button';
+    btn.dataset.tag = tag;
+    btn.dataset.kind = kind;
+    btn.setAttribute('aria-pressed', 'false');
+    btn.addEventListener('click', function () { toggleTag(kind, tag); });
+    return btn;
+  }
+
+  function buildCatChip(cat) {
+    var btn = mkEl('button', 'chip-cat', cat);
+    btn.type = 'button';
+    btn.dataset.cat = cat;
+    btn.setAttribute('aria-pressed', cat === filterState.category ? 'true' : 'false');
+    btn.addEventListener('click', function () {
+      if (filterState.category === cat) return;
+      filterState.category = cat;
+      syncCatChips();
+      renderGrid();
+    });
+    return btn;
+  }
+
+  function syncTagChips() {
+    var rows = [
+      { box: finderEl.includeChips, list: filterState.include },
+      { box: finderEl.excludeChips, list: filterState.exclude }
+    ];
+    for (var i = 0; i < rows.length; i++) {
+      if (!rows[i].box) continue;
+      var chips = rows[i].box.querySelectorAll('.chip');
+      for (var j = 0; j < chips.length; j++) {
+        chips[j].setAttribute('aria-pressed', rows[i].list.indexOf(chips[j].dataset.tag) !== -1 ? 'true' : 'false');
+      }
+    }
+  }
+
+  function syncCatChips() {
+    if (!finderEl.catChips) return;
+    var chips = finderEl.catChips.querySelectorAll('.chip-cat');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].setAttribute('aria-pressed', chips[i].dataset.cat === filterState.category ? 'true' : 'false');
+    }
+  }
+
+  function toggleTag(kind, tag) {
+    var list = kind === 'exclude' ? filterState.exclude : filterState.include;
+    var other = kind === 'exclude' ? filterState.include : filterState.exclude;
+    var idx = list.indexOf(tag);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+    } else {
+      list.push(tag);
+      var otherIdx = other.indexOf(tag);
+      if (otherIdx >= 0) other.splice(otherIdx, 1);  // 같은 성분을 동시에 포함·제외하지 않음
+    }
+    syncTagChips();
+    renderGrid();
+  }
+
+  function resetFilters() {
+    filterState.include = [];
+    filterState.exclude = [];
+    filterState.category = '전체';
+    syncTagChips();
+    syncCatChips();
+    renderGrid();
+  }
+
+  /* ── 상태 문구 ── */
+  function renderStatus() {
+    if (!finderEl.status) return;
+    var html = '사료 <strong>' + lastMatch.total + '종</strong> 중 <strong>' + lastMatch.shown + '종</strong> 표시';
+    var cond = [];
+    if (filterState.include.length) cond.push('포함 ' + filterState.include.join('·'));
+    if (filterState.exclude.length) cond.push('<span class="finder-status-alert">제외 ' + filterState.exclude.join('·') + '</span>');
+    if (filterState.category !== '전체') cond.push(filterState.category);
+    if (cond.length) html += ' · ' + cond.join(' · ');
+    finderEl.status.innerHTML = html;
+  }
+
+  function flashNote(message) {
+    if (!finderEl.status) return;
+    finderEl.status.innerHTML = '<span class="finder-status-alert">' + message + '</span>';
+    if (noteTimer) clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () { noteTimer = null; renderStatus(); }, 4000);
+  }
+
+  /* ── 사료 카드 ── */
+  function statCell(label, value, unit) {
+    var box = mkEl('div');
+    box.appendChild(mkEl('dt', null, label));
+    var dd = mkEl('dd', null, value);
+    if (unit) dd.appendChild(mkEl('span', null, unit));
+    box.appendChild(dd);
+    return box;
+  }
+
+  function tagNodes(food) {
+    var wrap = mkEl('div', 'food-tags');
+    var tags = foodTags(food);
+    for (var i = 0; i < tags.length; i++) {
+      var excluded = filterState.exclude.indexOf(tags[i]) !== -1;
+      wrap.appendChild(mkEl('span', excluded ? 'food-tag is-excluded' : 'food-tag', tags[i]));
+    }
+    return wrap;
+  }
+
+  function buildCard(food) {
+    var card = mkEl('article', 'food-card');
+    card.dataset.foodId = food.id;
+
+    var top = mkEl('div', 'food-card-top');
+    top.appendChild(mkEl('span', 'food-cat', food.category));
+    card.appendChild(top);
+
+    card.appendChild(mkEl('p', 'food-brand', food.brand));
+    card.appendChild(mkEl('h3', 'food-name', food.name));
+    if (food.note) card.appendChild(mkEl('p', 'food-note', food.note));
+
+    var dl = mkEl('dl', 'food-stats');
+    dl.appendChild(statCell('열량', fmtNum(food.kcalPer100g), 'kcal/100g'));
+    dl.appendChild(statCell('조단백', fmtNum(food.protein), '%'));
+    dl.appendChild(statCell('조지방', fmtNum(food.fat), food.basis === 'DM' ? '% (DM)' : '%'));
+    card.appendChild(dl);
+
+    var daily = mkEl('p', 'food-daily');
+    daily.appendChild(mkEl('span', null, '하루 권장량'));
+    var amt = mkEl('strong', 'js-amount');
+    amt.dataset.kcal = String(food.kcalPer100g);
+    amt.dataset.empty = '체중 입력 시 계산';
+    daily.appendChild(amt);
+    card.appendChild(daily);
+
+    card.appendChild(tagNodes(food));
+
+    var actions = mkEl('div', 'food-actions');
+    var calcBtn = mkEl('button', 'btn btn-calc', '이 사료로 계산하기');
+    calcBtn.type = 'button';
+    calcBtn.addEventListener('click', function () { applyFood(food); });
+    actions.appendChild(calcBtn);
+
+    var cmpBtn = mkEl('button', 'btn btn-cmp', '비교 담기');
+    cmpBtn.type = 'button';
+    cmpBtn.dataset.cmp = food.id;
+    cmpBtn.setAttribute('aria-pressed', 'false');
+    cmpBtn.addEventListener('click', function () { toggleCompare(food.id); });
+    actions.appendChild(cmpBtn);
+
+    var link = mkEl('a', 'btn btn-coupang', '쿠팡에서 보기');
+    link.href = coupangHref(food);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer nofollow sponsored';
+    link.setAttribute('aria-label', food.brand + ' ' + food.name + ' 쿠팡에서 보기 (새 창)');
+    actions.appendChild(link);
+
+    card.appendChild(actions);
+    return card;
+  }
+
+  function renderGrid() {
+    if (!finderEl.grid) return;
+    var list = [];
+    for (var i = 0; i < FEEDS.length; i++) {
+      if (matchesFilter(FEEDS[i])) list.push(FEEDS[i]);
+    }
+    lastMatch.shown = list.length;
+    lastMatch.total = FEEDS.length;
+
+    finderEl.grid.innerHTML = '';
+    for (var j = 0; j < list.length; j++) finderEl.grid.appendChild(buildCard(list[j]));
+    if (finderEl.empty) finderEl.empty.hidden = list.length > 0;
+
+    syncCompareButtons();
+    updateAmounts();
+    renderStatus();
+  }
+
+  /* ── 하루 권장량 ── */
+  function finderMer() {
+    var raw = el.weight.value.trim();
+    var w = Number(raw);
+    if (raw === '' || !isFinite(w) || w < LIMITS.weight.min || w > LIMITS.weight.max) return null;
+    var st = STATES[el.state.value] || STATES.neutered;
+    return 70 * Math.pow(w, 0.75) * st.factor;
+  }
+
+  function updateAmounts() {
+    var mer = finderMer();
+    var nodes = document.querySelectorAll('.js-amount');
+    for (var i = 0; i < nodes.length; i++) {
+      var kcal = Number(nodes[i].dataset.kcal);
+      if (!isFinite(kcal) || kcal <= 0) {
+        nodes[i].textContent = nodes[i].dataset.empty || '-';
+        nodes[i].classList.add('is-empty');
+        continue;
+      }
+      if (mer === null) {
+        nodes[i].textContent = nodes[i].dataset.empty || '-';
+        nodes[i].classList.add('is-empty');
+      } else {
+        nodes[i].textContent = '약 ' + fmtG(mer * 100 / kcal) + ' g';
+        nodes[i].classList.remove('is-empty');
+      }
+    }
+  }
+
+  /* ── 비교 담기 ── */
+  function syncCompareButtons() {
+    var btns = document.querySelectorAll('[data-cmp]');
+    for (var i = 0; i < btns.length; i++) {
+      var on = compareState.indexOf(btns[i].dataset.cmp) !== -1;
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      btns[i].textContent = on ? '비교에서 빼기' : '비교 담기';
+      var card = btns[i].closest ? btns[i].closest('.food-card') : null;
+      if (card) card.classList.toggle('is-compared', on);
+    }
+  }
+
+  function toggleCompare(id) {
+    var idx = compareState.indexOf(id);
+    if (idx >= 0) {
+      compareState.splice(idx, 1);
+    } else if (compareState.length >= MAX_COMPARE) {
+      flashNote('비교는 최대 ' + MAX_COMPARE + '개까지 담을 수 있어요. 하나를 빼고 담아 주세요.');
+      return;
+    } else {
+      compareState.push(id);
+    }
+    syncCompareButtons();
+    renderCompare();
+  }
+
+  function renderCompare() {
+    if (!finderEl.compareBody) return;
+    var n = compareState.length;
+    if (finderEl.compareCount) finderEl.compareCount.textContent = n + '/' + MAX_COMPARE;
+    if (finderEl.compareClear) finderEl.compareClear.hidden = n === 0;
+    if (finderEl.compareEmpty) finderEl.compareEmpty.hidden = n > 0;
+    finderEl.compareBody.hidden = n === 0;
+    if (finderEl.jumpCount) finderEl.jumpCount.textContent = String(n);
+    if (finderEl.jump) finderEl.jump.hidden = n === 0;
+    finderEl.compareBody.innerHTML = '';
+    if (n === 0) return;
+
+    var foods = [];
+    for (var i = 0; i < n; i++) {
+      var f = findFood(compareState[i]);
+      if (f) foods.push(f);
+    }
+
+    var wrap = mkEl('div', 'compare-scroll');
+    var table = mkEl('table', 'compare-table');
+    table.appendChild(mkEl('caption', 'sr-only', '선택한 사료 성분 비교'));
+
+    var thead = mkEl('thead');
+    var hr = mkEl('tr');
+    var corner = mkEl('th');
+    corner.setAttribute('scope', 'col');
+    corner.appendChild(mkEl('span', 'sr-only', '비교 항목'));
+    hr.appendChild(corner);
+
+    for (var a = 0; a < foods.length; a++) {
+      (function (food) {
+        var th = mkEl('th');
+        th.setAttribute('scope', 'col');
+        var head = mkEl('div', 'compare-head');
+        var box = mkEl('div', 'compare-head-name');
+        box.appendChild(mkEl('span', 'compare-head-brand', food.brand));
+        box.appendChild(mkEl('span', 'compare-head-title', food.name));
+        head.appendChild(box);
+        var rm = mkEl('button', 'compare-remove', '×');
+        rm.type = 'button';
+        rm.setAttribute('aria-label', food.brand + ' ' + food.name + ' 비교에서 빼기');
+        rm.addEventListener('click', function () { toggleCompare(food.id); });
+        head.appendChild(rm);
+        th.appendChild(head);
+        hr.appendChild(th);
+      })(foods[a]);
+    }
+    thead.appendChild(hr);
+    table.appendChild(thead);
+
+    var tbody = mkEl('tbody');
+    function addRow(label, cellFn) {
+      var tr = mkEl('tr');
+      var th = mkEl('th', null, label);
+      th.setAttribute('scope', 'row');
+      tr.appendChild(th);
+      for (var b = 0; b < foods.length; b++) {
+        var td = mkEl('td');
+        cellFn(td, foods[b]);
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+
+    addRow('사료 종류', function (td, f) { td.textContent = f.category; });
+
+    addRow('열량', function (td, f) {
+      td.appendChild(mkEl('span', 'compare-val', fmtNum(f.kcalPer100g)));
+      td.appendChild(mkEl('span', 'compare-sub', 'kcal/100g'));
+    });
+
+    addRow('하루 권장량', function (td, f) {
+      var amt = mkEl('strong', 'js-amount compare-val');
+      amt.dataset.kcal = String(f.kcalPer100g);
+      amt.dataset.empty = '-';
+      td.appendChild(amt);
+    });
+
+    addRow('조단백', function (td, f) {
+      td.appendChild(mkEl('span', 'compare-val', fmtNum(f.protein) + '%'));
+      td.appendChild(mkEl('span', 'compare-sub', f.basis === 'DM' ? '건물(DM) 기준' : '원물 기준'));
+    });
+
+    addRow('조지방', function (td, f) {
+      td.appendChild(mkEl('span', 'compare-val', fmtNum(f.fat) + '%'));
+      td.appendChild(mkEl('span', 'compare-sub', f.basis === 'DM' ? '건물(DM) 기준' : '원물 기준'));
+    });
+
+    addRow('주요 성분', function (td, f) {
+      td.appendChild(tagNodes(f));
+    });
+
+    addRow('가격', function (td, f) {
+      var link = mkEl('a', 'btn btn-coupang', '쿠팡에서 가격 보기');
+      link.href = coupangHref(f);
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer nofollow sponsored';
+      link.setAttribute('aria-label', f.brand + ' ' + f.name + ' 쿠팡 가격 보기 (새 창)');
+      td.className = 'compare-price';
+      td.appendChild(link);
+    });
+
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    finderEl.compareBody.appendChild(wrap);
+    updateAmounts();
+  }
+
+  /* ── 이 사료로 계산하기 ── */
+  function applyFood(food) {
+    chooseFood(food.id);
+    update();
+
+    var formCard = document.querySelector('.form-card');
+    if (formCard) {
+      formCard.classList.remove('is-flash');
+      void formCard.offsetWidth;
+      formCard.classList.add('is-flash');
+      if (formCard.scrollIntoView) {
+        try { formCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        catch (e) { formCard.scrollIntoView(); }
+      }
+    }
+
+    var hasWeight = el.weight.value.trim() !== '';
+    if (!hasWeight) {
+      try { el.weight.focus({ preventScroll: true }); } catch (e2) { el.weight.focus(); }
+    }
+    el.srSummary.textContent = food.brand + ' ' + food.name + ' 사료를 계산기에 넣었어요.' +
+      (hasWeight ? '' : ' 체중을 입력하면 하루 급여량이 계산돼요.');
+  }
+
+  if (finderEl.grid) {
+    buildFilters();
+    syncCatChips();
+    renderGrid();
+    renderCompare();
+    amountRefresher = updateAmounts;
+
+    if (finderEl.filterReset) finderEl.filterReset.addEventListener('click', resetFilters);
+    if (finderEl.compareClear) {
+      finderEl.compareClear.addEventListener('click', function () {
+        compareState.length = 0;
+        syncCompareButtons();
+        renderCompare();
+      });
+    }
+    if (finderEl.jump) {
+      finderEl.jump.addEventListener('click', function () {
+        if (!finderEl.compareCard || !finderEl.compareCard.scrollIntoView) return;
+        try { finderEl.compareCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        catch (e) { finderEl.compareCard.scrollIntoView(); }
+      });
+    }
+    if ('IntersectionObserver' in window && finderEl.compareCard && finderEl.jump) {
+      new IntersectionObserver(function (entries) {
+        var visible = entries[0] && entries[0].isIntersecting;
+        if (visible) finderEl.jump.hidden = true;
+        else if (compareState.length) finderEl.jump.hidden = false;
+      }, { threshold: 0.12 }).observe(finderEl.compareCard);
+    }
   }
 
   syncUnitFields();
