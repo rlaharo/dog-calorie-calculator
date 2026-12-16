@@ -342,7 +342,7 @@
     } else {
       var br = document.createElement('span');
       br.className = 'feed-option-brand';
-      br.textContent = food.brand + ' · ' + food.category;
+      br.textContent = food.brand;
       var name = document.createElement('span');
       name.className = 'feed-option-name';
       name.textContent = food.name;

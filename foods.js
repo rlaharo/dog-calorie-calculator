@@ -96,7 +96,7 @@ window.DOG_FOODS = [
   {
     "id": "rc-mini-adult-pouch",
     "brand": "로얄캐닌",
-    "name": "미니 어덜트 파우치 (습식)",
+    "name": "미니 어덜트 파우치",
     "brandEn": "Royal Canin",
     "kcalPer100g": 86.7,
     "protein": 5.6,
@@ -404,7 +404,7 @@ window.DOG_FOODS = [
   {
     "id": "ziwi-can-beef",
     "brand": "지위픽",
-    "name": "습식 캔 소고기",
+    "name": "캔 소고기",
     "brandEn": "ZIWI Peak",
     "kcalPer100g": 125,
     "protein": 9,
