@@ -1,0 +1,276 @@
+/* 강아지 사료 칼로리 계산기 — app.js
+   RER = 70 × (체중 kg)^0.75
+   MER = RER × 활동 계수
+   하루 사료량(g) = MER ÷ 사료 칼로리(kcal/100g) × 100
+*/
+(function () {
+  'use strict';
+
+  var STATES = {
+    neutered:     { name: '중성화 완료 성견', factor: 1.6 },
+    intact:       { name: '미중성화 성견', factor: 1.8 },
+    active:       { name: '활동량 많은 성견', factor: 2.0 },
+    senior:       { name: '노령견 · 저활동', factor: 1.4 },
+    diet:         { name: '체중 감량 · 다이어트', factor: 1.0 },
+    puppy_under4: { name: '성장기 강아지 (4개월 미만)', factor: 3.0 },
+    puppy_4to12:  { name: '성장기 강아지 (4~12개월)', factor: 2.0 }
+  };
+
+  var LIMITS = {
+    weight: { min: 0.1, max: 150 },
+    kcal100: { min: 1, max: 1000 },
+    kcalkg: { min: 10, max: 10000 }
+  };
+
+  var DEFAULTS = {
+    weight: '',
+    state: 'neutered',
+    calorie: '360',
+    unit: '100g',
+    meals: '2'
+  };
+
+  var HELP = {
+    kcal100: '사료 포장지의 열량 표시를 확인하세요. 대부분의 건사료는 100g당 300~450 kcal예요.',
+    kcalkg: 'kcal/kg 표시는 10으로 나누면 kcal/100g이 돼요. (예: 3,600 kcal/kg = 360 kcal/100g)'
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  var el = {
+    weight: $('weight'),
+    state: $('state'),
+    calorie: $('calorie'),
+    reset: $('reset-btn'),
+    weightErr: $('weight-err'),
+    calorieErr: $('calorie-err'),
+    stateHelp: $('state-help'),
+    calorieUnit: $('calorie-unit'),
+    calorieHelp: $('calorie-help'),
+    empty: $('empty-state'),
+    emptyTitle: $('empty-title'),
+    emptyDesc: $('empty-desc'),
+    body: $('result-body'),
+    resState: $('res-state'),
+    resDailyG: $('res-daily-g'),
+    resPerMeal: $('res-per-meal'),
+    resMeals: $('res-meals'),
+    resRer: $('res-rer'),
+    resMer: $('res-mer'),
+    resTreats: $('res-treats'),
+    bdRer: $('bd-rer'),
+    bdMer: $('bd-mer'),
+    bdFood: $('bd-food'),
+    bdMeal: $('bd-meal'),
+    bdTreats: $('bd-treats'),
+    srSummary: $('sr-summary')
+  };
+
+  if (!el.weight || !el.state || !el.calorie) return;
+
+  var currentUnit = DEFAULTS.unit;
+
+  var nf = new Intl.NumberFormat('ko-KR');
+  var nf1 = new Intl.NumberFormat('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+  function fmtInt(n) {
+    var rounded = Math.round(n);
+    if (rounded === 0 && n > 0) return '<1';
+    return nf.format(rounded);
+  }
+  function fmt1(n) { return nf1.format(n); }
+  function fmtG(n) { return n < 10 ? nf1.format(n) : nf.format(Math.round(n)); }
+  function plainNum(n) { return String(Math.round(n * 100) / 100); }
+
+  function checkedValue(name) {
+    var node = document.querySelector('input[name="' + name + '"]:checked');
+    return node ? node.value : null;
+  }
+
+  function setRadio(name, value) {
+    var nodes = document.querySelectorAll('input[name="' + name + '"]');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].checked = (nodes[i].value === value);
+    }
+  }
+
+  function setFieldError(input, errEl, message) {
+    if (message) {
+      errEl.textContent = message;
+      errEl.hidden = false;
+      input.classList.add('is-invalid');
+      input.setAttribute('aria-invalid', 'true');
+    } else {
+      errEl.textContent = '';
+      errEl.hidden = true;
+      input.classList.remove('is-invalid');
+      input.removeAttribute('aria-invalid');
+    }
+  }
+
+  function showEmpty(title, desc) {
+    el.body.hidden = true;
+    el.empty.hidden = false;
+    el.emptyTitle.textContent = title;
+    el.emptyDesc.textContent = desc;
+    el.srSummary.textContent = '';
+  }
+
+  function syncUnitFields() {
+    var isKg = currentUnit === 'kg';
+    el.calorieUnit.textContent = isKg ? 'kcal/kg' : 'kcal/100g';
+    el.calorie.step = isKg ? '10' : '1';
+    el.calorie.min = isKg ? '10' : '1';
+    el.calorie.max = isKg ? '10000' : '1000';
+    el.calorieHelp.textContent = isKg ? HELP.kcalkg : HELP.kcal100;
+  }
+
+  function convertCalorie(newUnit) {
+    if (newUnit === currentUnit) return;
+    var raw = el.calorie.value.trim();
+    if (raw !== '') {
+      var v = Number(raw);
+      if (isFinite(v) && v > 0) {
+        var converted = newUnit === 'kg' ? v * 10 : v / 10;
+        converted = Math.round(converted * 100) / 100;
+        el.calorie.value = String(converted);
+      }
+    }
+    currentUnit = newUnit;
+  }
+
+  function render(d) {
+    el.resState.textContent = d.state.name + ' · ×' + d.state.factor.toFixed(1);
+    el.resDailyG.textContent = fmtG(d.dailyG);
+    el.resPerMeal.textContent = fmtG(d.perMealG) + ' g';
+    el.resMeals.textContent = d.meals + '회';
+    el.resRer.textContent = fmtInt(d.rer);
+    el.resMer.textContent = fmtInt(d.mer);
+    el.resTreats.textContent = fmtInt(d.treats);
+
+    el.bdRer.textContent = '70 × ' + plainNum(d.weight) + '^0.75 = ' + fmt1(d.rer) + ' kcal';
+    el.bdMer.textContent = fmt1(d.rer) + ' × ' + d.state.factor.toFixed(1) + ' = ' + fmt1(d.mer) + ' kcal';
+    if (currentUnit === 'kg') {
+      el.bdFood.textContent = fmt1(d.mer) + ' ÷ ' + nf.format(d.cal) + ' kcal/kg × 1,000 = ' + fmt1(d.dailyG) + ' g';
+    } else {
+      el.bdFood.textContent = fmt1(d.mer) + ' ÷ ' + nf.format(d.cal) + ' kcal/100g × 100 = ' + fmt1(d.dailyG) + ' g';
+    }
+    el.bdMeal.textContent = fmt1(d.dailyG) + ' ÷ ' + d.meals + ' = ' + fmt1(d.perMealG) + ' g';
+    el.bdTreats.textContent = fmt1(d.mer) + ' × 10% = ' + fmt1(d.treats) + ' kcal';
+  }
+
+  function update() {
+    var weightRaw = el.weight.value.trim();
+    var calRaw = el.calorie.value.trim();
+    var weightBad = !!(el.weight.validity && el.weight.validity.badInput);
+    var calBad = !!(el.calorie.validity && el.calorie.validity.badInput);
+    var weight = Number(weightRaw);
+    var cal = Number(calRaw);
+
+    var weightMsg = '';
+    if (weightRaw !== '') {
+      if (weightBad || !isFinite(weight)) {
+        weightMsg = '숫자로 체중을 입력해 주세요.';
+      } else if (weight < LIMITS.weight.min || weight > LIMITS.weight.max) {
+        weightMsg = '0.1~150 kg 사이의 체중을 입력해 주세요.';
+      }
+    }
+
+    var calMsg = '';
+    if (calRaw !== '') {
+      var lim = currentUnit === 'kg' ? LIMITS.kcalkg : LIMITS.kcal100;
+      if (calBad || !isFinite(cal)) {
+        calMsg = '숫자로 칼로리를 입력해 주세요.';
+      } else if (cal < lim.min || cal > lim.max) {
+        calMsg = currentUnit === 'kg'
+          ? '10~10,000 kcal/kg 사이로 입력해 주세요.'
+          : '1~1,000 kcal/100g 사이로 입력해 주세요.';
+      }
+    }
+
+    setFieldError(el.weight, el.weightErr, weightMsg);
+    setFieldError(el.calorie, el.calorieErr, calMsg);
+
+    var stateKey = el.state.value;
+    var st = STATES[stateKey] || STATES.neutered;
+    el.stateHelp.textContent = st.name + ' · RER에 활동 계수 ' + st.factor.toFixed(1) + '을 곱해요.';
+
+    if (weightRaw === '') {
+      showEmpty('체중을 입력해 주세요', '입력하는 즉시 하루 칼로리와 사료량이 계산돼요.');
+      return;
+    }
+    if (weightMsg) {
+      showEmpty('체중을 확인해 주세요', weightMsg);
+      return;
+    }
+    if (calRaw === '') {
+      showEmpty('사료 칼로리를 입력해 주세요', '사료 포장지의 열량 표시를 참고해 입력해 주세요.');
+      return;
+    }
+    if (calMsg) {
+      showEmpty('사료 칼로리를 확인해 주세요', calMsg);
+      return;
+    }
+
+    var meals = Number(checkedValue('meals')) || 2;
+    var rer = 70 * Math.pow(weight, 0.75);
+    var mer = rer * st.factor;
+    var kcalPer100 = currentUnit === 'kg' ? cal / 10 : cal;
+    var dailyG = mer / kcalPer100 * 100;
+    var perMealG = dailyG / meals;
+    var treats = mer * 0.1;
+
+    render({
+      weight: weight,
+      state: st,
+      cal: cal,
+      meals: meals,
+      rer: rer,
+      mer: mer,
+      dailyG: dailyG,
+      perMealG: perMealG,
+      treats: treats
+    });
+
+    el.empty.hidden = true;
+    el.body.hidden = false;
+    el.srSummary.textContent =
+      '하루 권장 사료량 약 ' + fmtG(dailyG) + '그램, 한 끼 ' + fmtG(perMealG) + '그램, ' + meals + '회 기준. ' +
+      '기초대사량 ' + fmtInt(rer) + ' 킬로칼로리, 하루 권장 칼로리 ' + fmtInt(mer) + ' 킬로칼로리, 간식 허용량 ' + fmtInt(treats) + ' 킬로칼로리.';
+  }
+
+  function resetAll() {
+    el.weight.value = DEFAULTS.weight;
+    el.state.value = DEFAULTS.state;
+    currentUnit = DEFAULTS.unit;
+    setRadio('unit', DEFAULTS.unit);
+    el.calorie.value = DEFAULTS.calorie;
+    setRadio('meals', DEFAULTS.meals);
+    syncUnitFields();
+    update();
+    el.weight.focus();
+  }
+
+  el.weight.addEventListener('input', update);
+  el.calorie.addEventListener('input', update);
+  el.state.addEventListener('change', update);
+  el.reset.addEventListener('click', resetAll);
+
+  var mealRadios = document.querySelectorAll('input[name="meals"]');
+  for (var i = 0; i < mealRadios.length; i++) {
+    mealRadios[i].addEventListener('change', update);
+  }
+
+  var unitRadios = document.querySelectorAll('input[name="unit"]');
+  for (var j = 0; j < unitRadios.length; j++) {
+    unitRadios[j].addEventListener('change', function (event) {
+      if (!event.target.checked) return;
+      convertCalorie(event.target.value);
+      syncUnitFields();
+      update();
+    });
+  }
+
+  syncUnitFields();
+  update();
+})();

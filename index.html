@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>강아지 사료 칼로리 계산기 | 하루 권장 칼로리·사료 급여량 계산</title>
+  <meta name="description" content="강아지 체중과 활동 상태로 RER·MER를 계산해 하루 권장 칼로리, 사료 급여량(g), 한 끼 양, 간식 허용량을 바로 알려주는 무료 계산기입니다. 가입 없이 모바일·PC에서 사용하세요.">
+  <meta name="keywords" content="강아지 사료량 계산기, 강아지 칼로리 계산기, 강아지 하루 사료량, RER, MER, 간식 칼로리">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#FBF5EE">
+  <link rel="canonical" href="https://rlaharo.github.io/dog-calorie-calculator/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="강아지 사료 칼로리 계산기">
+  <meta property="og:title" content="강아지 사료 칼로리 계산기 | 하루 권장 칼로리·사료량 계산">
+  <meta property="og:description" content="체중과 활동 상태만 입력하면 하루 권장 칼로리와 사료 급여량을 바로 계산해 드려요.">
+  <meta property="og:url" content="https://rlaharo.github.io/dog-calorie-calculator/">
+  <meta property="og:image" content="https://rlaharo.github.io/dog-calorie-calculator/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="강아지 사료 칼로리 계산기 - 하루 권장 사료량을 계산해 주는 무료 도구">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="강아지 사료 칼로리 계산기 | 하루 권장 칼로리·사료량 계산">
+  <meta name="twitter:description" content="체중과 활동 상태만 입력하면 하루 권장 칼로리와 사료 급여량을 바로 계산해 드려요.">
+  <meta name="twitter:image" content="https://rlaharo.github.io/dog-calorie-calculator/og-image.png">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://rlaharo.github.io/dog-calorie-calculator/#app",
+        "name": "강아지 사료 칼로리 계산기",
+        "url": "https://rlaharo.github.io/dog-calorie-calculator/",
+        "description": "강아지 체중과 활동 상태로 RER·MER를 계산해 하루 권장 칼로리, 사료 급여량(g), 한 끼 양, 간식 허용량을 알려주는 무료 계산기",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "JavaScript 필요",
+        "inLanguage": "ko",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "KRW"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://rlaharo.github.io/dog-calorie-calculator/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "RER과 MER은 무엇이 다른가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "RER(기초대사량)은 아무것도 하지 않는 상태에서 생명 유지에 필요한 최소 열량으로, 70 × 체중(kg)^0.75 공식으로 구해요. MER(하루 권장 칼로리)은 RER에 중성화 여부·활동량·성장 단계에 따른 계수를 곱한 값입니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "사료 칼로리는 어디서 확인하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "사료 포장지 뒷면의 '열량' 또는 '대사에너지(ME)' 표시를 확인하세요. kcal/kg으로 표시돼 있다면 10으로 나눈 값이 kcal/100g입니다. 예를 들어 3,600 kcal/kg은 360 kcal/100g이에요."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "간식은 얼마나 줘도 되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "하루 총 칼로리의 10% 이내를 권장해요. 계산기의 간식 허용량을 넘지 않게 주고, 간식을 준 만큼 사료를 줄여 하루 총량을 맞춰 주세요."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "체중 감량 중인 강아지도 계산할 수 있나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "상태에서 '체중 감량 · 다이어트(×1.0)'를 선택하면 계산할 수 있어요. 다만 비만한 강아지의 감량 계획은 건강 상태에 따라 달라질 수 있으니 수의사와 상담 후 진행하세요."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "성장기 강아지는 어떤 기준을 고르나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "4개월 미만은 ×3.0, 4~12개월은 ×2.0을 적용해요. 성장기에는 개월령과 체중에 따라 필요 열량이 빠르게 변하므로 체중을 자주 재고 급여량을 조정해 주세요."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <!-- 공용 아이콘 -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-defs" aria-hidden="true" focusable="false">
+    <symbol id="i-paw" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="43" rx="14.5" ry="11.5"/>
+      <ellipse cx="13.5" cy="30" rx="6" ry="8" transform="rotate(-24 13.5 30)"/>
+      <ellipse cx="24.5" cy="17.5" rx="5.8" ry="8.4" transform="rotate(-8 24.5 17.5)"/>
+      <ellipse cx="39.5" cy="17.5" rx="5.8" ry="8.4" transform="rotate(8 39.5 17.5)"/>
+      <ellipse cx="50.5" cy="30" rx="6" ry="8" transform="rotate(24 50.5 30)"/>
+    </symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="강아지 사료 칼로리 계산기">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon"><use href="#i-paw"></use></svg>
+        </span>
+        <span class="brand-name">강아지 사료 칼로리 계산기</span>
+      </a>
+      <span class="topbar-badge">무료 · 가입 없음</span>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">
+        <svg class="icon" aria-hidden="true"><use href="#i-paw"></use></svg>
+        수의학 RER · MER 표준 공식
+      </p>
+      <h1>우리 아이 하루 사료,<br><span class="hl">얼마나 줄까요?</span></h1>
+      <p class="hero-lead">체중과 활동 상태만 입력하면 하루 권장 칼로리와 사료 급여량을 바로 계산해 드려요.</p>
+    </section>
+
+    <div class="layout">
+      <!-- ───────── 입력 ───────── -->
+      <section class="card form-card" aria-labelledby="form-title">
+        <div class="card-head">
+          <h2 id="form-title">정보 입력</h2>
+          <button type="button" class="reset-btn" id="reset-btn">초기화</button>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="weight">
+            <span class="step" aria-hidden="true">1</span> 강아지 체중
+          </label>
+          <div class="input-wrap">
+            <input id="weight" name="weight" type="number" inputmode="decimal" step="0.1" min="0.1" max="150"
+                   placeholder="예: 5.5" autocomplete="off" aria-describedby="weight-err weight-help">
+            <span class="suffix" aria-hidden="true">kg</span>
+          </div>
+          <p class="field-err" id="weight-err" hidden></p>
+          <p class="field-help" id="weight-help">현재 체중을 소수점까지 입력하세요. (0.1~150 kg)</p>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="state">
+            <span class="step" aria-hidden="true">2</span> 상태 · 활동량
+          </label>
+          <div class="select-wrap">
+            <select id="state" name="state" aria-describedby="state-help">
+              <optgroup label="성견">
+                <option value="neutered" selected>중성화 완료 성견 (×1.6)</option>
+                <option value="intact">미중성화 성견 (×1.8)</option>
+                <option value="active">활동량 많은 성견 (×2.0)</option>
+                <option value="senior">노령견 · 저활동 (×1.4)</option>
+                <option value="diet">체중 감량 · 다이어트 (×1.0)</option>
+              </optgroup>
+              <optgroup label="성장기 강아지">
+                <option value="puppy_under4">성장기 · 4개월 미만 (×3.0)</option>
+                <option value="puppy_4to12">성장기 · 4~12개월 (×2.0)</option>
+              </optgroup>
+            </select>
+            <svg class="select-arrow" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="field-help" id="state-help">중성화 완료 성견 · RER에 활동 계수 1.6을 곱해요.</p>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label class="field-label" for="calorie">
+              <span class="step" aria-hidden="true">3</span> 사료 칼로리
+            </label>
+            <div class="seg seg-unit" role="radiogroup" aria-label="사료 칼로리 단위">
+              <label><input type="radio" name="unit" value="100g" checked><span>kcal/100g</span></label>
+              <label><input type="radio" name="unit" value="kg"><span>kcal/kg</span></label>
+            </div>
+          </div>
+          <div class="input-wrap">
+            <input id="calorie" name="calorie" type="number" inputmode="decimal" step="1" min="1" max="1000"
+                   value="360" autocomplete="off" aria-describedby="calorie-err calorie-help">
+            <span class="suffix" id="calorie-unit" aria-hidden="true">kcal/100g</span>
+          </div>
+          <p class="field-err" id="calorie-err" hidden></p>
+          <p class="field-help" id="calorie-help">사료 포장지의 열량 표시를 확인하세요. 대부분의 건사료는 100g당 300~450 kcal예요.</p>
+        </div>
+
+        <fieldset class="field field-plain">
+          <legend class="field-label">
+            <span class="step" aria-hidden="true">4</span> 하루 급여 횟수
+          </legend>
+          <div class="seg seg-meals">
+            <label><input type="radio" name="meals" value="1"><span>1회</span></label>
+            <label><input type="radio" name="meals" value="2" checked><span>2회</span></label>
+            <label><input type="radio" name="meals" value="3"><span>3회</span></label>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- ───────── 결과 ───────── -->
+      <section class="card result-card" aria-labelledby="result-title">
+        <div class="card-head">
+          <h2 id="result-title">계산 결과</h2>
+          <span class="live-pill"><span class="dot" aria-hidden="true"></span>실시간 계산</span>
+        </div>
+
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg class="icon"><use href="#i-paw"></use></svg>
+          </div>
+          <p class="empty-title" id="empty-title">체중을 입력해 주세요</p>
+          <p class="empty-desc" id="empty-desc">입력하는 즉시 하루 칼로리와 사료량이 계산돼요.</p>
+        </div>
+
+        <div class="result-body" id="result-body" hidden>
+          <div class="hero-result">
+            <div class="hero-head">
+              <span class="hero-label">하루 권장 사료량</span>
+              <span class="hero-state" id="res-state">중성화 완료 성견 · ×1.6</span>
+            </div>
+            <p class="hero-number">
+              <span class="hero-approx">약</span><span id="res-daily-g">0</span><span class="hero-unit">g</span>
+            </p>
+            <p class="hero-sub">한 끼 <strong id="res-per-meal">0 g</strong> × <strong id="res-meals">2회</strong>로 나눠 주세요</p>
+            <svg class="hero-paw" aria-hidden="true"><use href="#i-paw"></use></svg>
+          </div>
+
+          <div class="tiles">
+            <div class="tile">
+              <span class="tile-label">기초대사량 (RER)</span>
+              <p class="tile-value"><strong id="res-rer">0</strong><span>kcal</span></p>
+            </div>
+            <div class="tile tile-mer">
+              <span class="tile-label">하루 권장 칼로리 (MER)</span>
+              <p class="tile-value"><strong id="res-mer">0</strong><span>kcal</span></p>
+            </div>
+            <div class="tile tile-treat">
+              <span class="tile-label">간식 허용량 (10%)</span>
+              <p class="tile-value"><strong id="res-treats">0</strong><span>kcal</span></p>
+            </div>
+          </div>
+
+          <details class="breakdown">
+            <summary>계산 과정 보기</summary>
+            <dl>
+              <div><dt>기초대사량 (RER)</dt><dd id="bd-rer"></dd></div>
+              <div><dt>하루 권장 칼로리 (MER)</dt><dd id="bd-mer"></dd></div>
+              <div><dt>하루 사료 급여량</dt><dd id="bd-food"></dd></div>
+              <div><dt>한 끼 급여량</dt><dd id="bd-meal"></dd></div>
+              <div><dt>간식 허용량 (10%)</dt><dd id="bd-treats"></dd></div>
+            </dl>
+            <p class="breakdown-note">표시 값은 반올림되어 계산 과정의 숫자와 1 정도 차이 날 수 있어요.</p>
+          </details>
+        </div>
+
+        <p class="sr-only" role="status" aria-live="polite" id="sr-summary"></p>
+      </section>
+    </div>
+
+    <!-- ───────── 면책 안내 ───────── -->
+    <section class="notice" aria-labelledby="notice-title">
+      <span class="notice-icon" aria-hidden="true">!</span>
+      <div>
+        <h2 id="notice-title">참고용 계산기입니다</h2>
+        <p>이 계산기는 수의학에서 널리 쓰이는 RER·MER 공식을 바탕으로 한 <strong>참고용 도구</strong>예요. 질환(신장·간·심장·당뇨·췌장염 등)이 있거나 처방식, 임신·수유, 중증 비만 같은 특수 상황이라면 반드시 수의사와 상담하세요. 실제 급여량은 체형 점수(BCS)·활동량·건강 상태에 따라 달라질 수 있습니다.</p>
+      </div>
+    </section>
+
+    <div class="extra-grid">
+      <!-- 급여 팁 -->
+      <article class="card info-card" aria-labelledby="tips-title">
+        <h2 id="tips-title">급여 팁</h2>
+        <ul class="tips">
+          <li>
+            <span class="tip-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <p><strong>측정컵보다 저울로 재세요</strong> 컵 계량은 사료 알갱이 크기에 따라 오차가 커요. 주방 저울로 그램 단위까지 재면 훨씬 정확해요.</p>
+          </li>
+          <li>
+            <span class="tip-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <p><strong>간식은 하루 총 칼로리의 10% 이내로</strong> 간식을 줬다면 그 열량만큼 사료를 줄여 하루 총량을 맞춰 주세요.</p>
+          </li>
+          <li>
+            <span class="tip-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <p><strong>체중과 체형을 함께 확인하세요</strong> 2~4주에 한 번 같은 시간에 체중을 재고, 갈비뼈와 허리선이 적당히 만져지는지도 살펴보세요.</p>
+          </li>
+          <li>
+            <span class="tip-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <p><strong>사료 양은 서서히 조절하세요</strong> 사료를 바꾸거나 양을 줄일 때는 1~2주에 걸쳐 조금씩 바꾸면 소화 부담이 적어요.</p>
+          </li>
+          <li>
+            <span class="tip-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <p><strong>성장기에는 자주 다시 계산하세요</strong> 개월령에 따라 필요 열량이 빠르게 변하니 체중을 재고 급여량을 자주 조정해 주세요.</p>
+          </li>
+        </ul>
+      </article>
+
+      <!-- FAQ -->
+      <article class="card info-card faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">자주 묻는 질문</h2>
+
+        <details>
+          <summary>RER과 MER은 무엇이 다른가요?</summary>
+          <p>RER(기초대사량)은 아무것도 하지 않는 상태에서 생명 유지에 필요한 최소 열량으로, 70 × 체중(kg)^0.75 공식으로 구해요. MER(하루 권장 칼로리)은 RER에 중성화 여부·활동량·성장 단계에 따른 계수를 곱한 값입니다.</p>
+        </details>
+
+        <details>
+          <summary>사료 칼로리는 어디서 확인하나요?</summary>
+          <p>사료 포장지 뒷면의 '열량' 또는 '대사에너지(ME)' 표시를 확인하세요. kcal/kg으로 표시돼 있다면 10으로 나눈 값이 kcal/100g입니다. 예를 들어 3,600 kcal/kg은 360 kcal/100g이에요.</p>
+        </details>
+
+        <details>
+          <summary>간식은 얼마나 줘도 되나요?</summary>
+          <p>하루 총 칼로리의 10% 이내를 권장해요. 계산기의 간식 허용량을 넘지 않게 주고, 간식을 준 만큼 사료를 줄여 하루 총량을 맞춰 주세요.</p>
+        </details>
+
+        <details>
+          <summary>체중 감량 중인 강아지도 계산할 수 있나요?</summary>
+          <p>상태에서 '체중 감량 · 다이어트(×1.0)'를 선택하면 계산할 수 있어요. 다만 비만한 강아지의 감량 계획은 건강 상태에 따라 달라질 수 있으니 수의사와 상담 후 진행하세요.</p>
+        </details>
+
+        <details>
+          <summary>성장기 강아지는 어떤 기준을 고르나요?</summary>
+          <p>4개월 미만은 ×3.0, 4~12개월은 ×2.0을 적용해요. 성장기에는 개월령과 체중에 따라 필요 열량이 빠르게 변하므로 체중을 자주 재고 급여량을 조정해 주세요.</p>
+        </details>
+      </article>
+    </div>
+
+    <noscript>
+      <p class="noscript">이 계산기는 자바스크립트가 필요해요. 브라우저에서 자바스크립트를 켠 뒤 다시 열어 주세요.</p>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <p>강아지 사료 칼로리 계산기 · 입력한 값은 서버로 전송되지 않고 브라우저 안에서만 계산됩니다.</p>
+    <p class="footer-sub">참고용 정보이며 수의사의 진료를 대신하지 않습니다.</p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
