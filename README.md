@@ -80,16 +80,17 @@ sitemap.xml         사이트맵
 ```js
 var COUPANG_CONFIG = {
   searchBase: 'https://www.coupang.com/np/search?component=&q=',
-  partnerTag: '',        // (선택) 파트너스 추적 파라미터
-  links: {               // 사료 id → 파트너스 단축 URL 매핑
+  partnerTag: 'AF5329276',                              // 파트너스 추적 파라미터
+  defaultPartnerUrl: 'https://link.coupang.com/a/jwWVZsCV0m', // 공용 공식 단축 링크
+  links: {               // 사료 id → 사료별 파트너스 단축 URL 매핑(선택)
     // 'rc-mini-adult': 'https://link.coupang.com/a/xxxxxx',
   }
 };
 ```
 
-우선순위: `foods.js`의 해당 사료 `coupangUrl` → `COUPANG_CONFIG.links[id]` → 쿠팡 검색 URL(브랜드+제품명).
+우선순위: `foods.js`의 해당 사료 `coupangUrl` → `COUPANG_CONFIG.links[id]` → `defaultPartnerUrl`(공식 단축 링크) → 쿠팡 검색 URL(브랜드+제품명).
 모든 링크는 `rel="nofollow sponsored noopener"` + 새 창으로 열립니다.
-승인 전에는 검색 URL로 연결되며, 승인 후에는 `links`에 단축 URL만 채우면 사이트 전체가 자동 교체됩니다.
+현재는 모든 사료가 공용 공식 단축 링크로 연결되며, 사료별 단축 링크가 발급되면 `links`에 해당 사료 id만 추가하면 그 사료만 개별 링크로 교체됩니다.
 
 ## 면책
 

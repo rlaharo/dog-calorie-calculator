@@ -5,21 +5,24 @@
 */
 
 /* ───────── 쿠팡 파트너스 중앙 설정 ─────────
-   · links[foodId] : 파트너스 최종 승인 후 발급되는 단축 URL(link.coupang.com/a/...)을
-                     사료 id 로 매핑해 두면 그 링크를 우선 사용합니다.
+   · links[foodId] : 사료별 단축 URL(link.coupang.com/a/...)을 사료 id 로 매핑해 두면
+                     그 사료는 개별 링크로 바로 연결됩니다.
    · foods.js 의 개별 사료에 coupangUrl 필드가 있으면 그 값이 가장 먼저 쓰입니다.
-   · 둘 다 없으면 브랜드+제품명으로 쿠팡 검색 결과에 연결합니다.
+   · 둘 다 없으면 defaultPartnerUrl(공식 파트너스 단축 링크)로 연결하고,
+     그 값도 비어 있을 때만 브랜드+제품명 쿠팡 검색 결과로 연결합니다.
 */
 var COUPANG_CONFIG = {
   searchBase: 'https://www.coupang.com/np/search?component=&q=',
-  partnerTag: '',
+  partnerTag: 'AF5329276',
+  defaultPartnerUrl: 'https://link.coupang.com/a/jwWVZsCV0m',
   links: {}
 };
 
 function coupangHref(food) {
+  if (food && food.coupangUrl) return food.coupangUrl;
+  if (food && COUPANG_CONFIG.links && COUPANG_CONFIG.links[food.id]) return COUPANG_CONFIG.links[food.id];
+  if (COUPANG_CONFIG.defaultPartnerUrl) return COUPANG_CONFIG.defaultPartnerUrl;
   if (!food) return COUPANG_CONFIG.searchBase;
-  if (food.coupangUrl) return food.coupangUrl;
-  if (COUPANG_CONFIG.links && COUPANG_CONFIG.links[food.id]) return COUPANG_CONFIG.links[food.id];
   var url = COUPANG_CONFIG.searchBase + encodeURIComponent((food.brand + ' ' + food.name).trim());
   if (COUPANG_CONFIG.partnerTag) url += '&tag=' + encodeURIComponent(COUPANG_CONFIG.partnerTag);
   return url;
