@@ -56,6 +56,8 @@ body {
 
 ::selection { background: #F8D2B6; }
 
+.nowrap { white-space: nowrap; }
+
 .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 .icon { width: 1em; height: 1em; fill: currentColor; display: block; }
