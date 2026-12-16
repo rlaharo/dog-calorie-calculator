@@ -494,7 +494,7 @@
     feedSearch.addEventListener('focus', function () {
       if (!feedState.open) renderFeedList(feedSearch.value);
     });
-    feedSearch.addEventListener('click', function () {
+    feedSearch.addEventListener('mousedown', function () {
       if (!feedState.open) renderFeedList(feedSearch.value);
     });
     feedSearch.addEventListener('input', function () {
@@ -529,7 +529,7 @@
       feedSearch.focus();
     });
 
-    document.addEventListener('click', function (ev) {
+    document.addEventListener('mousedown', function (ev) {
       if (!feedState.open) return;
       if (feedPicker && feedPicker.contains(ev.target)) return;
       closeFeedList();
