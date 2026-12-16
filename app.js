@@ -494,6 +494,9 @@
     feedSearch.addEventListener('focus', function () {
       if (!feedState.open) renderFeedList(feedSearch.value);
     });
+    feedSearch.addEventListener('click', function () {
+      if (!feedState.open) renderFeedList(feedSearch.value);
+    });
     feedSearch.addEventListener('input', function () {
       renderFeedList(feedSearch.value);
     });
