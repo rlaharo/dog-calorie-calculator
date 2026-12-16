@@ -930,6 +930,7 @@ function coupangHref(food) {
 
     var wrap = mkEl('div', 'compare-scroll');
     var table = mkEl('table', 'compare-table');
+    table.style.minWidth = (92 + foods.length * 112) + 'px';
     table.appendChild(mkEl('caption', 'sr-only', '선택한 사료 성분 비교'));
 
     var thead = mkEl('thead');

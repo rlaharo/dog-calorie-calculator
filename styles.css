@@ -1487,7 +1487,8 @@ body {
   .food-actions { grid-template-columns: 1fr 1fr; }
   .seg-cat { width: 100%; justify-content: space-between; }
   .seg-cat button { flex: 1 1 auto; padding: 7px 10px; font-size: .8rem; }
-  .compare-table { min-width: 520px; }
+  .compare-table { min-width: 100%; }
+  .compare-head { min-width: 0; }
   .compare-jump { left: 16px; right: 16px; bottom: 14px; justify-content: center; }
   .affiliate-bar { padding: 12px 14px; border-radius: 16px; font-size: .77rem; }
 }
