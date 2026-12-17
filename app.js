@@ -222,7 +222,7 @@ function coupangHref(food) {
     el.stateHelp.textContent = st.name + ' · RER에 활동 계수 ' + st.factor.toFixed(1) + '을 곱해요.';
 
     if (weightRaw === '') {
-      showEmpty('체중을 입력해 주세요', '입력하는 즉시 하루 칼로리와 사료량이 계산돼요.');
+      showEmpty('체중만 알려주시면 돼요!', '입력하는 즉시 하루 칼로리랑 사료 양을 계산해 드릴게요.');
       return;
     }
     if (weightMsg) {
