@@ -32,7 +32,7 @@
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=20261216h">
+  <link rel="stylesheet" href="styles.css?v=20261217u">
 
   <script type="application/ld+json">
   {
@@ -156,12 +156,15 @@
 
   <main id="top">
     <section class="hero">
+      <p class="hero-mascot">
+        <img src="mascot-eat.png" alt="밥그릇 앞에서 꼬리를 흔드는 하얀 강아지" width="108" height="108" decoding="async" fetchpriority="high">
+      </p>
       <p class="eyebrow">
         <svg class="icon" aria-hidden="true"><use href="#i-paw"></use></svg>
         수의학 RER · MER 표준 공식
       </p>
       <h1>우리 아이 하루 사료,<br><span class="hl">얼마나 줄까요?</span></h1>
-      <p class="hero-lead">체중과 활동 상태만 입력하면 <span class="nowrap">하루 권장 칼로리와</span> <span class="nowrap">사료 급여량을</span> 바로 계산해 드려요.</p>
+      <p class="hero-lead">체중이랑 활동 상태만 알려주시면 <span class="nowrap">하루 권장 칼로리와</span> <span class="nowrap">사료 양을</span> 바로 계산해 드릴게요.</p>
       <p class="hero-cta-wrap"><a class="hero-cta" href="#finder">닭 알러지·성분 필터로 사료 찾기 →</a></p>
     </section>
 
@@ -169,7 +172,7 @@
       <!-- ───────── 입력 ───────── -->
       <section class="card form-card" aria-labelledby="form-title">
         <div class="card-head">
-          <h2 id="form-title">정보 입력</h2>
+          <h2 id="form-title">우리 아이 정보 입력</h2>
           <button type="button" class="reset-btn" id="reset-btn">초기화</button>
         </div>
 
@@ -270,11 +273,11 @@
         </div>
 
         <div class="empty-state" id="empty-state">
-          <div class="empty-icon" aria-hidden="true">
-            <svg class="icon"><use href="#i-paw"></use></svg>
+          <div class="empty-icon empty-mascot" aria-hidden="true">
+            <img src="mascot-eat.png" alt="" width="104" height="104" decoding="async">
           </div>
-          <p class="empty-title" id="empty-title">체중을 입력해 주세요</p>
-          <p class="empty-desc" id="empty-desc">입력하는 즉시 하루 칼로리와 사료량이 계산돼요.</p>
+          <p class="empty-title" id="empty-title">체중만 알려주시면 돼요!</p>
+          <p class="empty-desc" id="empty-desc">입력하는 즉시 하루 칼로리랑 사료 양을 계산해 드릴게요.</p>
         </div>
 
         <div class="result-body" id="result-body" hidden>
@@ -335,7 +338,7 @@
           </div>
           <button type="button" class="reset-btn" id="filter-reset">필터 초기화</button>
         </div>
-        <p class="finder-lead">찾고 싶은 원료를 고르고, <strong>피해야 할 성분(알러지)</strong>을 빼면 조건에 맞는 사료만 남아요. 마음에 드는 사료는 <strong>비교 담기</strong>로 나란히 놓고 열량·단백질·하루 권장량을 견줘 보세요.</p>
+        <p class="finder-lead">찾고 싶은 원료를 고르고, <strong>피해야 할 성분(알러지)</strong>을 빼면 조건에 맞는 사료만 남아요. 마음에 드는 사료는 <strong>비교 담기</strong>로 나란히 놓고 열량·단백질·하루 권장량을 견줘 보세요. 우리 아이랑 잘 맞는 사료를 천천히 골라 보자구요.</p>
 
         <div class="filter-block">
           <div class="filter-head">
@@ -489,7 +492,7 @@
     <p class="footer-owner">만든 사람 · 운영: rlaharo (하로) · © 2026</p>
   </footer>
 
-  <script src="foods.js?v=20261216h" defer></script>
-  <script src="app.js?v=20261216h" defer></script>
+  <script src="foods.js?v=20261217u" defer></script>
+  <script src="app.js?v=20261217u" defer></script>
 </body>
 </html>
