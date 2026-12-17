@@ -1544,3 +1544,25 @@ body {
   .topbar, .reset-btn, .live-pill, .hero-paw, .compare-jump, .food-actions, .hero-cta-wrap { display: none !important; }
   .card { box-shadow: none; border-color: #ccc; }
 }
+
+/* ───── 비밀 의견함 버튼(상단·푸터) ───── */
+.topbar-tools { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.topbar-fb {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.topbar-fb:hover, .topbar-fb:focus-visible {
+  background: var(--green-soft);
+  border-color: var(--green-line);
+  color: var(--green);
+}
+.footer-fb { margin-top: 14px; }

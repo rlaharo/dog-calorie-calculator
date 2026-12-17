@@ -150,7 +150,10 @@
         </span>
         <span class="brand-name">강아지 사료 칼로리 계산기</span>
       </a>
-      <span class="topbar-badge">무료 · 가입 없음</span>
+      <span class="topbar-tools">
+        <span class="topbar-badge">무료 · 가입 없음</span>
+        <button type="button" class="topbar-fb" data-feedback-open aria-haspopup="dialog"><span aria-hidden="true">💬</span> 의견함</button>
+      </span>
     </div>
   </header>
 
@@ -486,6 +489,7 @@
     <p>강아지 사료 칼로리 계산기 · 입력한 값은 서버로 전송되지 않고 브라우저 안에서만 계산됩니다.</p>
     <p class="footer-sub">참고용 정보이며 수의사의 진료를 대신하지 않습니다.</p>
     <p class="affiliate-line">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
+    <p class="footer-fb"><button type="button" class="topbar-fb" data-feedback-open aria-haspopup="dialog"><span aria-hidden="true">💬</span> 비밀 의견함</button></p>
     <p class="footer-links">
       <a href="https://github.com/rlaharo/dog-calorie-calculator" target="_blank" rel="noopener">GitHub 저장소 · rlaharo/dog-calorie-calculator</a>
     </p>
@@ -493,6 +497,7 @@
   </footer>
 
   <script src="foods.js?v=20261217u" defer></script>
-  <script src="app.js?v=20261217u" defer></script>
+  <script>window.FEEDBACK_CONFIG = { site: 'dog-calorie-calculator', accent: '#1F7460', accentDark: '#155545', noFab: true };</script>
+  <script src="feedback.js?v=20261217a" defer></script>
 </body>
 </html>
