@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사료 계산기 자체 점검 (임시)</title>
+<style>
+  body { font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; margin: 0; padding: 16px; background: #111; color: #eee; }
+  h1 { font-size: 16px; margin: 0 0 8px; }
+  #log { white-space: pre-wrap; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .pass { color: #4ade80; }
+  .fail { color: #f87171; font-weight: 700; }
+  .info { color: #93c5fd; }
+  iframe { border: 0; background: #fff; }
+  #stage { position: fixed; left: -2000px; top: 0; }
+</style>
+</head>
+<body>
+<h1>사료 계산기 자체 점검</h1>
+<div id="log">running…</div>
+<div id="stage"></div>
+<script>
+(function () {
+  var log = document.getElementById('log');
+  var out = [];
+  var fails = 0;
+  function line(kind, text) {
+    if (kind === 'fail') fails++;
+    out.push('[' + kind.toUpperCase() + '] ' + text);
+    log.innerHTML = out.map(function (t) {
+      if (t.indexOf('[PASS]') === 0) return '<span class="pass">' + t + '</span>';
+      if (t.indexOf('[FAIL]') === 0) return '<span class="fail">' + t + '</span>';
+      return '<span class="info">' + t + '</span>';
+    }).join('\n') + '\n\nFAILS: ' + fails;
+  }
+  function eq(label, actual, expected, tol) {
+    var ok = typeof expected === 'number'
+      ? Math.abs(Number(actual) - expected) <= (tol || 0.51)
+      : String(actual) === String(expected);
+    line(ok ? 'pass' : 'fail', label + ' → ' + actual + (ok ? '' : ' (기대 ' + expected + ')'));
+  }
+  function ok(label, cond, actual) {
+    line(cond ? 'pass' : 'fail', label + (actual !== undefined ? ' → ' + actual : ''));
+  }
+
+  function makeFrame(w, h) {
+    var f = document.createElement('iframe');
+    f.width = w; f.height = h;
+    f.style.width = w + 'px'; f.style.height = h + 'px';
+    document.getElementById('stage').appendChild(f);
+    return f;
+  }
+  function load(f, url) {
+    return new Promise(function (res) {
+      f.onload = function () { setTimeout(function () { res(f.contentDocument); }, 350); };
+      f.src = url;
+    });
+  }
+  function setVal(doc, id, value) {
+    var n = doc.getElementById(id);
+    n.value = value;
+    n.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  function setState(doc, value) {
+    var n = doc.getElementById('state');
+    n.value = value;
+    n.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function setMeals(doc, v) {
+    var r = doc.querySelector('input[name="meals"][value="' + v + '"]');
+    r.checked = true;
+    r.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function setUnit(doc, v) {
+    var r = doc.querySelector('input[name="unit"][value="' + v + '"]');
+    r.checked = true;
+    r.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function txt(doc, id) { var n = doc.getElementById(id); return n ? n.textContent.replace(/\s+/g, ' ').trim() : '(none)'; }
+  function visible(doc, id) { var n = doc.getElementById(id); return !!n && !n.hidden && n.offsetParent !== null; }
+  function click(doc, sel) { var n = doc.querySelector(sel); if (!n) throw new Error('no ' + sel); n.click(); return n; }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  var URL_BASE = location.href.replace(/_audit\/selftest\.html.*$/, '');
+
+  async function calcTests(doc) {
+    doc.defaultView.localStorage.clear();
+    setVal(doc, 'weight', '5.5');
+    await wait(80);
+    eq('5.5kg 중성화 360kcal 하루량(g)', txt(doc, 'res-daily-g'), '112');
+    eq('5.5kg RER', txt(doc, 'res-rer'), '251');
+    eq('5.5kg MER', txt(doc, 'res-mer'), '402');
+    eq('5.5kg 간식허용(10%)', txt(doc, 'res-treats'), '40');
+    eq('5.5kg 물 권장량(ml)', txt(doc, 'res-water'), '275~330');
+    eq('5.5kg 한끼량', txt(doc, 'res-per-meal'), '56 g');
+
+    setMeals(doc, '3');
+    await wait(60);
+    eq('3회 한끼량', txt(doc, 'res-per-meal'), '37.3 g');
+    setMeals(doc, '2');
+
+    setUnit(doc, 'kg');
+    await wait(80);
+    eq('kcal/kg 전환 값', doc.getElementById('calorie').value, '3600');
+    eq('kcal/kg 모드 하루량(g)', txt(doc, 'res-daily-g'), '112');
+    setUnit(doc, '100g');
+    await wait(60);
+
+    setVal(doc, 'treats', '50');
+    await wait(80);
+    eq('간식 50kcal 반영 하루량(g)', txt(doc, 'res-daily-g'), '98');
+    eq('간식 반영 안내', visible(doc, 'result-warn') && txt(doc, 'result-warn').indexOf('10%') > -1, true);
+
+    setVal(doc, 'treats', '500');
+    await wait(80);
+    eq('간식 초과 시 사료 0g', txt(doc, 'res-daily-g'), '0');
+    ok('간식만으로 칼로리 초과 경고', txt(doc, 'result-warn').indexOf('다 채웠어요') > -1, txt(doc, 'result-warn'));
+
+    click(doc, '#treats-fill');
+    await wait(80);
+    eq('10% 허용량 자동 채우기', doc.getElementById('treats').value, '40');
+
+    setVal(doc, 'treats', '');
+    setState(doc, 'diet');
+    await wait(80);
+    ok('감량 선택 시 목표 체중 칸 표시', visible(doc, 'diet-field'), visible(doc, 'diet-field'));
+    eq('감량(현재체중) 하루량(g)', txt(doc, 'res-daily-g'), '56');
+    setVal(doc, 'target-weight', '4.5');
+    await wait(80);
+    eq('감량 목표 4.5kg 하루량(g)', txt(doc, 'res-daily-g'), '46');
+    eq('감량 상태 라벨', txt(doc, 'res-state'), '체중 감량 · 다이어트 · ×1.0 · 목표 4.5kg');
+    setVal(doc, 'target-weight', '7');
+    await wait(60);
+    ok('목표>현재 체중 경고', visible(doc, 'target-err'), txt(doc, 'target-err'));
+    setVal(doc, 'target-weight', '');
+
+    setState(doc, 'pregnant');
+    await wait(60);
+    eq('임신 계수 1.8 MER', txt(doc, 'res-mer'), '452');
+    setState(doc, 'lactating');
+    await wait(60);
+    eq('수유 계수 3.0 MER', txt(doc, 'res-mer'), '753');
+
+    setState(doc, 'neutered');
+    setVal(doc, 'weight', '1');
+    setState(doc, 'puppy_under4');
+    await wait(80);
+    eq('1kg 4개월미만 MER', txt(doc, 'res-mer'), '210');
+    eq('1kg 4개월미만 하루량(g)', txt(doc, 'res-daily-g'), '58');
+    ok('2kg 미만 주의 문구', txt(doc, 'result-warn').indexOf('초소형견') > -1, txt(doc, 'result-warn'));
+
+    setVal(doc, 'weight', '151');
+    await wait(60);
+    ok('151kg 입력 시 오류', visible(doc, 'weight-err'), txt(doc, 'weight-err'));
+    setVal(doc, 'weight', '0');
+    await wait(60);
+    ok('0kg 입력 시 오류', visible(doc, 'weight-err'), txt(doc, 'weight-err'));
+    setVal(doc, 'weight', '5.5');
+    setVal(doc, 'calorie', '0');
+    await wait(60);
+    ok('사료 0 kcal 오류', visible(doc, 'calorie-err'), txt(doc, 'calorie-err'));
+    setVal(doc, 'calorie', '360');
+    await wait(60);
+
+    eq('sr 요약 포함', txt(doc, 'sr-summary').indexOf('하루 권장 사료량') === 0, true);
+    ok('결과 복사 버튼 존재', !!doc.getElementById('copy-result'));
+  }
+
+  async function persistTests(frame, reload) {
+    var doc = frame.contentDocument;
+    setVal(doc, 'weight', '7.2');
+    setVal(doc, 'treats', '25');
+    setState(doc, 'active');
+    await wait(500);
+    var saved = doc.defaultView.localStorage.getItem('dogcal.v1');
+    ok('localStorage 저장', !!saved, saved);
+    await reload();
+    doc = frame.contentDocument;
+    eq('새로고침 후 체중 복원', doc.getElementById('weight') ? doc.getElementById('weight').value : '(none)', '7.2');
+    eq('새로고침 후 간식 복원', doc.getElementById('treats').value, '25');
+    ok('복원 안내 문구', visible(doc, 'autosave-note') && txt(doc, 'autosave-note').indexOf('불러왔어요') > -1, txt(doc, 'autosave-note'));
+    eq('복원 후 계산값(g)', txt(doc, 'res-daily-g'), '164');
+  }
+
+  async function finderTests(doc) {
+    eq('사료 카드 수', doc.querySelectorAll('.food-card').length, 44);
+    eq('성분 칩 수(포함)', doc.querySelectorAll('#include-chips .chip').length, 12);
+
+    click(doc, '#exclude-chips .chip[data-tag="닭고기"]');
+    await wait(80);
+    eq('닭고기 제외 결과', doc.querySelectorAll('.food-card').length, 19);
+    ok('제외 상태 문구', txt(doc, 'finder-status').indexOf('제외 닭고기') > -1, txt(doc, 'finder-status'));
+
+    click(doc, '#cat-chips .chip-cat[data-cat="습식"]');
+    await wait(80);
+    eq('닭고기 제외 + 습식', doc.querySelectorAll('.food-card').length, 1);
+
+    click(doc, '#exclude-chips .chip[data-tag="닭고기"]');
+    click(doc, '#include-chips .chip[data-tag="사슴고기"]');
+    click(doc, '#cat-chips .chip-cat[data-cat="습식"]');
+    await wait(100);
+    eq('사슴고기 + 습식 결과 수', doc.querySelectorAll('.food-card').length, 0);
+    ok('결과 0건 빈 상태 표시', visible(doc, 'food-empty'), txt(doc, 'food-empty'));
+
+    click(doc, '#filter-reset');
+    await wait(100);
+    eq('필터 초기화 후 카드 수', doc.querySelectorAll('.food-card').length, 44);
+
+    var cmpBtns = doc.querySelectorAll('.btn-cmp');
+    for (var i = 0; i < 4; i++) { cmpBtns[i].click(); }
+    await wait(150);
+    eq('비교 담긴 수', txt(doc, 'compare-count'), '4/4');
+    eq('비교표 열 수(항목+4)', doc.querySelectorAll('.compare-table thead th').length, 5);
+    var amounts = doc.querySelectorAll('.compare-table .js-amount');
+    ok('비교표 하루 권장량 계산', amounts.length === 4 && amounts[0].textContent.indexOf('g') > -1, amounts[0] ? amounts[0].textContent : '(none)');
+    doc.querySelectorAll('.btn-cmp')[4].click();
+    await wait(100);
+    ok('5번째 비교 시 제한 안내', txt(doc, 'finder-status').indexOf('최대 4개') > -1, txt(doc, 'finder-status'));
+
+    click(doc, '#compare-clear');
+    await wait(120);
+    doc.querySelector('.food-card[data-food-id="hills-adult-small-bites"] .btn-cmp').click();
+    doc.querySelector('.food-card[data-food-id="orijen-original"] .btn-cmp').click();
+    await wait(150);
+    ok('DM·원물 기준 혼합 안내', visible(doc, 'compare-note'), txt(doc, 'compare-note').slice(0, 26));
+
+    var scroller = doc.querySelector('.compare-scroll');
+    var overflow = scroller ? scroller.scrollWidth - scroller.clientWidth : 0;
+    line('info', '비교표 가로 넘침(px): ' + overflow + ' / 힌트 표시: ' + visible(doc, 'compare-hint'));
+
+    var link = doc.querySelector('.btn-coupang');
+    ok('쿠팡 파트너스 링크', link && link.href.indexOf('link.coupang.com') > -1, link ? link.href : 'none');
+    ok('쿠팡 rel sponsored', link && link.rel.indexOf('sponsored') > -1, link ? link.rel : 'none');
+    var search = doc.querySelector('.food-search-link');
+    ok('사료별 검색 링크', search && search.href.indexOf('coupang.com/np/search') > -1, search ? search.href.slice(0, 60) : 'none');
+
+    click(doc, '.btn-calc');
+    await wait(150);
+    eq('이 사료로 계산하기 → 열량 반영', doc.getElementById('calorie').value !== '', true);
+
+    click(doc, '#compare-clear');
+    await wait(80);
+    eq('비교 전체 비우기', doc.querySelectorAll('.compare-table').length, 0);
+
+    doc.querySelectorAll('.btn-cmp')[0].click();
+    await wait(100);
+    ok('비교 다시 담기', txt(doc, 'compare-count'), '1/4');
+    click(doc, '#compare-clear');
+  }
+
+  async function feedbackTests(doc) {
+    var btn = doc.querySelector('[data-feedback-open]');
+    btn.click();
+    await wait(350);
+    var modal = doc.querySelector('.fbx');
+    ok('비밀 의견함 모달 열림', !!modal && !modal.hidden, modal ? modal.hidden : 'none');
+    var card = doc.querySelector('.fbx-card');
+    if (card) {
+      var r = card.getBoundingClientRect();
+      ok('모달 화면 안에 들어옴', r.bottom <= (doc.defaultView.innerHeight + 1) && r.top >= -1, 'top ' + Math.round(r.top) + ', bottom ' + Math.round(r.bottom) + ' / vh ' + doc.defaultView.innerHeight);
+      var h = doc.querySelector('.fbx-ta');
+      ok('의견 입력창 존재', !!h);
+      var sendBtn = doc.querySelector('.fbx-send');
+      ok('보내기 버튼 높이 ≥ 44px', sendBtn.getBoundingClientRect().height >= 44, Math.round(sendBtn.getBoundingClientRect().height));
+    }
+    var closeBtn = doc.querySelector('.fbx-x');
+    if (closeBtn) { closeBtn.click(); await wait(320); }
+    ok('모달 닫힘', doc.querySelector('.fbx').hidden, doc.querySelector('.fbx').hidden);
+  }
+
+  function layoutTests(doc, w) {
+    var de = doc.documentElement;
+    line('info', w + 'px 뷰포트: scrollWidth ' + de.scrollWidth + ' / clientWidth ' + de.clientWidth);
+    ok(w + 'px 가로 스크롤 없음', de.scrollWidth <= de.clientWidth + 1, de.scrollWidth + ' vs ' + de.clientWidth);
+    var form = doc.querySelector('.form-card').getBoundingClientRect();
+    var res = doc.querySelector('.result-card').getBoundingClientRect();
+    if (w < 600) {
+      ok('모바일: 결과 카드가 입력 카드 아래', res.top >= form.bottom - 2, Math.round(form.bottom) + ' → ' + Math.round(res.top));
+    } else {
+      ok('데스크톱: 입력·결과 2단 배치', Math.abs(res.top - form.top) < 8 && res.left > form.right - 2, 'form ' + Math.round(form.left) + '-' + Math.round(form.right) + ', result ' + Math.round(res.left));
+    }
+    var small = [];
+    var nodes = doc.querySelectorAll('button, a.btn, .chip, .chip-cat, .seg span, input');
+    for (var i = 0; i < nodes.length && i < 400; i++) {
+      var r = nodes[i].getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && r.height < 32) small.push((nodes[i].textContent || nodes[i].id || nodes[i].tagName).trim().slice(0, 12) + ':' + Math.round(r.height));
+    }
+    line(small.length ? 'info' : 'pass', '높이 32px 미만 터치 요소 ' + small.length + '개' + (small.length ? ' — ' + small.slice(0, 8).join(', ') : ''));
+    var tagH = doc.querySelector('.food-tag');
+    line('info', '상태/결과 요약: ' + txt(doc, 'res-state'));
+  }
+
+  (async function run() {
+    try {
+      var mobile = makeFrame(390, 844);
+      var mdoc = await load(mobile, URL_BASE + '?selftest=mobile');
+      mdoc.defaultView.localStorage.clear();
+      setVal(mdoc, 'weight', '5.5');
+      await wait(120);
+      layoutTests(mdoc, 390);
+      await calcTests(mdoc);
+      await finderTests(mdoc);
+      await feedbackTests(mdoc);
+
+      var reload = async function () {
+        await load(mobile, URL_BASE + '?selftest=mobile2');
+      };
+      await persistTests(mobile, reload);
+      mdoc = mobile.contentDocument;
+
+      var desk = makeFrame(1280, 900);
+      var ddoc = await load(desk, URL_BASE + '?selftest=desktop');
+      ddoc.defaultView.localStorage.clear();
+      setVal(ddoc, 'weight', '5.5');
+      await wait(150);
+      layoutTests(ddoc, 1280);
+      var hintHidden = !visible(ddoc, 'compare-hint');
+      ok('데스크톱 비교 힌트 숨김(넘침 없음)', hintHidden, hintHidden);
+
+      line('info', '== 점검 끝 ==');
+    } catch (e) {
+      line('fail', '예외: ' + (e && e.message ? e.message : e));
+    }
+  })();
+})();
+</script>
+</body>
+</html>
