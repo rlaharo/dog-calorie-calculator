@@ -1694,3 +1694,126 @@ body {
   color: var(--green);
 }
 .footer-fb { margin-top: 14px; }
+
+/* ───── 3차 업그레이드: 다견 프로필 · BCS · DM 비교 토글 · 결과 이미지 ───── */
+.profile-box {
+  margin: 0 0 20px;
+  padding: 14px 14px 12px;
+  background: linear-gradient(180deg, #FFF9F3, #FFFCF8);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.profile-head h3 {
+  margin: 0 0 8px;
+  font-size: .86rem;
+  font-weight: 800;
+  color: var(--ink-2);
+  letter-spacing: -0.01em;
+}
+.profile-sub { margin-left: 6px; font-size: .72rem; font-weight: 600; color: var(--muted); }
+.profile-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--ink-2);
+  background: #fff;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s, box-shadow .15s;
+}
+.profile-chip:hover { border-color: var(--accent); color: var(--accent-strong); }
+.profile-chip.is-active {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  box-shadow: 0 4px 10px -6px rgba(180, 72, 22, .55);
+}
+.profile-chip-name { font-weight: 800; }
+.profile-chip-meta { font-size: .7rem; font-weight: 700; color: var(--muted); }
+.profile-chip.is-active .profile-chip-meta { color: var(--accent-strong); }
+.profile-chip:focus-visible,
+.profile-add:focus-visible,
+.profile-del:focus-visible { outline: 3px solid rgba(222, 99, 40, .45); outline-offset: 2px; }
+.profile-add {
+  min-height: 40px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 800;
+  color: var(--green);
+  background: var(--green-soft);
+  border: 1.5px dashed var(--green-line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.profile-add:hover { background: #D6EDE5; }
+.profile-add:disabled { opacity: .5; cursor: not-allowed; }
+.profile-edit { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
+.profile-edit input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+}
+.profile-edit input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(222, 99, 40, .18); }
+.profile-del {
+  flex: none;
+  height: 40px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: .76rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.profile-del:hover { color: var(--danger); border-color: #F3C4BF; background: #FDECEA; }
+.profile-del.is-armed { color: #fff; background: var(--danger); border-color: var(--danger); }
+.profile-del:disabled { opacity: .5; cursor: not-allowed; }
+.profile-hint { margin: 8px 0 0; font-size: .73rem; line-height: 1.5; color: var(--muted); }
+
+.bcs-guide { color: var(--green); font-weight: 600; }
+
+.act-btn-card { color: var(--green); border-color: var(--green-line); background: var(--green-soft); }
+.act-btn-card:hover { background: #D6EDE5; border-color: var(--green); color: var(--green); }
+
+.compare-card-head { flex-wrap: wrap; gap: 8px 10px; }
+.compare-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.seg-basis { border-radius: 999px; padding: 3px; }
+.seg-basis span { padding: 6px 11px; font-size: .76rem; border-radius: 999px; }
+.compare-val.is-missing { color: var(--muted); font-weight: 700; }
+.food-rx {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #FDECEA;
+  border: 1px solid #F3C4BF;
+  color: var(--danger);
+  font-size: .68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .compare-card-head { align-items: flex-start; }
+  .compare-tools { width: 100%; justify-content: space-between; }
+  .profile-chip { min-height: 42px; }
+  .profile-del { height: 42px; }
+}

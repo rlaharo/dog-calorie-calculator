@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>강아지 사료 칼로리 계산기 | 하루 권장 칼로리·사료 급여량 계산</title>
-  <meta name="description" content="강아지 체중과 활동 상태로 하루 권장 칼로리·사료 급여량을 계산하고, 간식 칼로리까지 반영해 남은 사료량과 하루 물 권장량을 알려 주는 무료 도구입니다. 닭고기·곡물 같은 알러지 성분을 빼고 사료 44종을 골라 열량·단백질·하루 급여량을 나란히 비교하세요. 가입 없이 모바일·PC에서 사용하세요.">
-  <meta name="keywords" content="강아지 사료량 계산기, 강아지 칼로리 계산기, 강아지 하루 사료량, 사료 성분 비교, 강아지 알러지 사료, 닭알러지 사료, 그레인프리 사료, RER, MER, 간식 칼로리">
+  <meta name="description" content="강아지 체중과 활동 상태·체형(BCS)으로 하루 권장 칼로리·사료 급여량을 계산하고, 간식 칼로리까지 반영해 남은 사료량과 하루 물 권장량을 알려 주는 무료 도구입니다. 닭고기·곡물 같은 알러지 성분을 빼고 건사료·동결건조·화식·처방식 사료 93종을 골라 열량·단백질을 원물/건물(DM) 기준으로 나란히 비교하고, 여러 마리 프로필 저장·결과 이미지 저장까지 지원해요. 가입 없이 모바일·PC에서 사용하세요.">
+  <meta name="keywords" content="강아지 사료량 계산기, 강아지 칼로리 계산기, 강아지 하루 사료량, 사료 성분 비교, 건물 기준 DM 환산, 강아지 체형 BCS, 강아지 알러지 사료, 닭알러지 사료, 그레인프리 사료, 동결건조 사료, 화식 사료, 처방식 사료, RER, MER, 간식 칼로리">
   <meta name="robots" content="index,follow">
   <meta name="theme-color" content="#FBF5EE">
   <meta name="naver-site-verification" content="63d21e2221e53b3b067e5e1f4c10654504e4450c" />
@@ -32,7 +32,11 @@
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=20261218b">
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="사료 계산기">
+  <link rel="stylesheet" href="styles.css?v=20261218d">
 
   <script type="application/ld+json">
   {
@@ -93,6 +97,22 @@
           },
           {
             "@type": "Question",
+            "name": "체형(BCS)은 어떻게 고르나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "체형 점수(BCS, 9점 척도)는 갈비뼈·허리선을 만져 보고 고릅니다. 마름(1~2/9)은 권장 칼로리를 15% 올리고, 약간마름(3/9)은 5% 올리며, 적정(4~5/9)은 그대로, 과체중(6~7/9)은 10% 줄여 계산합니다. 비만(8~9/9)은 20% 줄여 계산하며, 수의사와 감량 계획을 세우는 것이 좋습니다. 체중 감량 모드에서는 목표 체중 기준으로 따로 계산하므로 BCS 보정을 곱하지 않습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "건물(DM) 기준 비교는 무엇인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "수분을 제거한 무게 기준으로 조단백·조지방을 환산해 비교하는 방법입니다. 건물 기준 영양소(%) = 원물 기준 영양소(%) ÷ (100 − 수분%) × 100. 건사료와 습식·화식처럼 수분 함량이 다른 사료를 공정하게 비교할 수 있고, 힐스처럼 건물 기준으로 표기한 사료와 타사 사료도 나란히 비교됩니다. 수분 함량이 공개되지 않은 사료는 환산할 수 없어 '—'로 표시합니다."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "입력한 우리 아이 정보가 저장되나요?",
             "acceptedAnswer": {
               "@type": "Answer",
@@ -120,7 +140,7 @@
             "name": "사료 목록에 없는 사료는 어떻게 입력하나요?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "검색창에 원하는 사료가 없으면 '직접 입력'을 고르고 포장지에 표시된 열량(대사에너지)을 그대로 입력하시면 됩니다. kcal/kg으로 표시돼 있다면 kcal/kg 탭을 선택해 그대로 넣어도 되고, 10으로 나누면 kcal/100g이 돼요. 수록된 사료는 국내·글로벌 인기 제품 44종의 제조사 표기 열량으로, 리뉴얼·라인업에 따라 달라질 수 있으니 포장지 표기를 최종 확인해 주세요."
+              "text": "검색창에 원하는 사료가 없으면 '직접 입력'을 고르고 포장지에 표시된 열량(대사에너지)을 그대로 입력하시면 됩니다. kcal/kg으로 표시돼 있다면 kcal/kg 탭을 선택해 그대로 넣어도 되고, 10으로 나누면 kcal/100g이 돼요. 수록된 사료는 국내·글로벌 인기 제품 93종(건사료·동결건조·화식·에어드라이·습식·처방식)의 제조사 표기 열량으로, 리뉴얼·라인업에 따라 달라질 수 있으니 포장지 표기를 최종 확인해 주세요."
             }
           },
           {
@@ -195,6 +215,20 @@
           <button type="button" class="reset-btn" id="reset-btn">초기화</button>
         </div>
 
+        <!-- 다견 프로필 -->
+        <section class="profile-box" aria-labelledby="profile-title">
+          <div class="profile-head">
+            <h3 id="profile-title">강아지 프로필 <span class="profile-sub">여러 마리 저장 · 눌러서 전환</span></h3>
+          </div>
+          <div class="profile-chips" id="profile-chips" role="group" aria-label="저장한 강아지 프로필"></div>
+          <div class="profile-edit" id="profile-edit" hidden>
+            <label class="sr-only" for="profile-name">프로필 이름</label>
+            <input id="profile-name" type="text" maxlength="14" placeholder="이름 (예: 철룡이)" autocomplete="off" aria-label="프로필 이름">
+            <button type="button" class="profile-del" id="profile-delete">삭제</button>
+          </div>
+          <p class="profile-hint" id="profile-hint">체중을 입력하면 이 이름으로 자동 저장돼요. 여러 마리를 키우면 ‘+ 새 강아지’로 추가하세요.</p>
+        </section>
+
         <div class="field">
           <label class="field-label" for="weight">
             <span class="step" aria-hidden="true">1</span> 강아지 체중
@@ -237,6 +271,25 @@
           <p class="field-help" id="state-help">중성화 완료 성견 · RER에 활동 계수 1.6을 곱해요.</p>
         </div>
 
+        <div class="field">
+          <label class="field-label" for="bcs">
+            <span class="step" aria-hidden="true">3</span> 체형 (BCS)
+          </label>
+          <div class="select-wrap">
+            <select id="bcs" name="bcs" aria-describedby="bcs-guide">
+              <option value="thin">마름 · BCS 1~2/9</option>
+              <option value="lean">약간마름 · BCS 3/9</option>
+              <option value="ideal" selected>적정 · BCS 4~5/9</option>
+              <option value="over">과체중 · BCS 6~7/9</option>
+              <option value="obese">비만 · BCS 8~9/9</option>
+            </select>
+            <svg class="select-arrow" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="field-help bcs-guide" id="bcs-guide">갈비뼈가 만져지되 눈에 보이지 않고, 위에서 보면 허리선이 살짝 들어가요. · 권장 칼로리 보정 ×1.00</p>
+        </div>
+
         <div class="field field-sub" id="diet-field" hidden>
           <label class="field-label" for="target-weight">목표 체중 <span class="label-opt">(선택)</span></label>
           <div class="input-wrap">
@@ -251,7 +304,7 @@
         <div class="field">
           <div class="label-row">
             <label class="field-label" for="calorie">
-              <span class="step" aria-hidden="true">3</span> 사료 칼로리
+              <span class="step" aria-hidden="true">4</span> 사료 칼로리
             </label>
             <div class="seg seg-unit" role="radiogroup" aria-label="사료 칼로리 단위">
               <label><input type="radio" name="unit" value="100g" checked><span>kcal/100g</span></label>
@@ -289,7 +342,7 @@
 
         <fieldset class="field field-plain">
           <legend class="field-label">
-            <span class="step" aria-hidden="true">4</span> 하루 급여 횟수
+            <span class="step" aria-hidden="true">5</span> 하루 급여 횟수
           </legend>
           <div class="seg seg-meals">
             <label><input type="radio" name="meals" value="1"><span>1회</span></label>
@@ -300,7 +353,7 @@
 
         <fieldset class="field field-plain">
           <legend class="field-label">
-            <span class="step" aria-hidden="true">5</span> 하루 간식 칼로리 <span class="label-opt">(선택)</span>
+            <span class="step" aria-hidden="true">6</span> 하루 간식 칼로리 <span class="label-opt">(선택)</span>
           </legend>
           <div class="input-wrap">
             <input id="treats" name="treats" type="number" inputmode="decimal" step="1" min="0" max="5000"
@@ -366,6 +419,7 @@
           <div class="result-actions">
             <button type="button" class="act-btn" id="copy-result"><span aria-hidden="true">📋</span> 결과 복사</button>
             <button type="button" class="act-btn" id="share-result" hidden><span aria-hidden="true">🔗</span> 공유하기</button>
+            <button type="button" class="act-btn act-btn-card" id="save-card"><span aria-hidden="true">🖼️</span> 결과 이미지 저장</button>
           </div>
 
           <details class="breakdown">
@@ -373,6 +427,7 @@
             <dl>
               <div><dt>기초대사량 (RER)</dt><dd id="bd-rer"></dd></div>
               <div><dt>하루 권장 칼로리 (MER)</dt><dd id="bd-mer"></dd></div>
+              <div><dt>체형(BCS) 보정</dt><dd id="bd-bcs"></dd></div>
               <div><dt>간식 칼로리</dt><dd id="bd-treat"></dd></div>
               <div><dt>사료로 채울 칼로리</dt><dd id="bd-food-kcal"></dd></div>
               <div><dt>하루 사료 급여량</dt><dd id="bd-food"></dd></div>
@@ -438,14 +493,20 @@
       </div>
 
       <div class="card compare-card" id="compare" aria-labelledby="compare-title">
-        <div class="card-head">
+        <div class="card-head compare-card-head">
           <h2 id="compare-title">사료 성분 비교 <span class="compare-count" id="compare-count">0/4</span></h2>
-          <button type="button" class="reset-btn" id="compare-clear" hidden>전체 비우기</button>
+          <div class="compare-tools">
+            <div class="seg seg-basis" role="radiogroup" aria-label="비교표 성분 기준">
+              <label><input type="radio" name="basis" value="asFed" checked><span>원물 기준</span></label>
+              <label><input type="radio" name="basis" value="DM"><span>건물(DM) 기준</span></label>
+            </div>
+            <button type="button" class="reset-btn" id="compare-clear" hidden>전체 비우기</button>
+          </div>
         </div>
         <p class="compare-empty" id="compare-empty">아직 담은 사료가 없어요. 위 목록에서 <strong>비교 담기</strong>를 누르면 최대 4종까지 나란히 비교할 수 있어요.</p>
         <div class="compare-body" id="compare-body" hidden></div>
         <p class="compare-hint" id="compare-hint" hidden>← 표를 옆으로 넘기면 나머지 사료도 보여요 →</p>
-        <p class="compare-note" id="compare-note" hidden>조단백·조지방은 제품마다 표기 기준(원물 ↔ 건물)이 달라 숫자를 그대로 비교하면 차이가 생길 수 있어요. 각 사료 카드의 기준 표기를 함께 봐 주세요.</p>
+        <p class="compare-note" id="compare-note" hidden>조단백·조지방은 제품마다 표기 기준(원물 ↔ 건물)이 달라 숫자를 그대로 비교하면 차이가 생길 수 있어요. 위 <strong>건물(DM) 기준</strong> 토글로 수분을 뺀 값으로 환산해 공정하게 비교해 보세요.</p>
       </div>
     </section>
 
@@ -521,6 +582,16 @@
         </details>
 
         <details>
+          <summary>체형(BCS)은 어떻게 고르나요?</summary>
+          <p>체형 점수(BCS, 9점 척도)는 갈비뼈와 허리선을 만져 보고 골라요. <strong>마름(1~2/9)</strong>은 권장 칼로리를 15% 올리고, <strong>약간마름(3/9)</strong>은 5% 올리며, <strong>적정(4~5/9)</strong>은 그대로, <strong>과체중(6~7/9)</strong>은 10% 줄여 계산해요. <strong>비만(8~9/9)</strong>은 20% 줄여 계산하며, 수의사와 감량 계획을 세우는 게 좋아요. 체중 감량 모드에서는 목표 체중 기준으로 따로 계산하므로 BCS 보정을 곱하지 않아요.</p>
+        </details>
+
+        <details>
+          <summary>건물(DM) 기준 비교는 무엇인가요?</summary>
+          <p>수분을 제거한 무게 기준으로 조단백·조지방을 환산해 비교하는 방법이에요. <strong>건물 기준 영양소(%) = 원물 기준 영양소(%) ÷ (100 − 수분%) × 100</strong>. 건사료와 습식·화식처럼 수분 함량이 다른 사료를 공정하게 비교할 수 있고, 힐스처럼 건물 기준으로 표기한 사료와 타사 사료도 나란히 비교돼요. 수분 함량이 공개되지 않은 사료는 환산할 수 없어 ‘—’로 표시해요.</p>
+        </details>
+
+        <details>
           <summary>입력한 우리 아이 정보가 저장되나요?</summary>
           <p>입력한 체중·상태·사료 열량 등은 서버로 전송되지 않고 <strong>사용하는 브라우저(기기)에만</strong> 저장돼, 다음에 다시 열면 그대로 불러옵니다. 다른 사람과 공유되는 값이 아니며, 입력창 위 '초기화'를 누르면 지워져요. 브라우저 방문 기록·저장 공간을 직접 지우면 함께 사라집니다.</p>
         </details>
@@ -532,7 +603,7 @@
 
         <details>
           <summary>사료 목록에 없는 사료는 어떻게 입력하나요?</summary>
-          <p>검색창에 원하는 사료가 없으면 '직접 입력'을 고르고 포장지에 표시된 열량(대사에너지)을 그대로 입력하시면 됩니다. kcal/kg으로 표시돼 있다면 kcal/kg 탭을 선택해 그대로 넣어도 되고, 10으로 나누면 kcal/100g이 돼요. 수록된 사료는 국내·글로벌 인기 제품 44종의 제조사 표기 열량으로, 리뉴얼·라인업에 따라 달라질 수 있으니 포장지 표기를 최종 확인해 주세요.</p>
+          <p>검색창에 원하는 사료가 없으면 '직접 입력'을 고르고 포장지에 표시된 열량(대사에너지)을 그대로 입력하시면 됩니다. kcal/kg으로 표시돼 있다면 kcal/kg 탭을 선택해 그대로 넣어도 되고, 10으로 나누면 kcal/100g이 돼요. 수록된 사료는 국내·글로벌 인기 제품 93종(건사료·동결건조·화식·에어드라이·습식·처방식)의 제조사 표기 열량으로, 리뉴얼·라인업에 따라 달라질 수 있으니 포장지 표기를 최종 확인해 주세요.</p>
         </details>
 
         <details>
@@ -568,8 +639,8 @@
     <p class="footer-owner">만든 사람 · 운영: rlaharo (하로) · © 2026</p>
   </footer>
 
-  <script src="foods.js?v=20261218c" defer></script>
-  <script src="app.js?v=20261218b" defer></script>
+  <script src="foods.js?v=20261218d" defer></script>
+  <script src="app.js?v=20261218d" defer></script>
   <script>window.FEEDBACK_CONFIG = { site: 'dog-calorie-calculator', accent: '#1F7460', accentDark: '#155545', noFab: true };</script>
   <script src="feedback.js?v=20261217a" defer></script>
 

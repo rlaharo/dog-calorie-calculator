@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="googlebot" content="noindex,nofollow">
+  <title>회귀 점검 (noindex) · 강아지 사료 칼로리 계산기</title>
+  <style>
+    :root { --bg:#F7F4EF; --card:#fff; --ink:#222; --muted:#6b6b6b; --line:#e3ddd4; --ok:#1F7460; --okbg:#E2F3EE; --bad:#B3261E; --badbg:#FDECEA; --accent:#DE6328; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", "Noto Sans KR", sans-serif; font-size: 14px; line-height: 1.55; }
+    header { padding: 18px 22px 10px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+    header h1 { margin: 0; font-size: 17px; letter-spacing: -0.02em; }
+    header .tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--badbg); color: var(--bad); font-size: 11px; font-weight: 800; vertical-align: 2px; }
+    .tools { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tools button { font: inherit; font-size: 12.5px; font-weight: 700; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; }
+    .tools button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .tools button:hover { border-color: var(--accent); color: #b44816; }
+    .tools button.primary:hover { background: #B44816; color: #fff; }
+    main { padding: 0 22px 28px; display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 980px) { main { grid-template-columns: minmax(0, 1fr); } }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; box-shadow: 0 10px 24px -18px rgba(60,40,20,.35); }
+    #summary { font-weight: 800; font-size: 14px; margin: 0 0 8px; color: var(--muted); }
+    #summary.done.ok { color: var(--ok); }
+    #summary.done.bad { color: var(--bad); }
+    #stamp { font-size: 11.5px; color: var(--muted); margin: 0 0 10px; }
+    #results { list-style: none; margin: 0; padding: 0; max-height: 72vh; overflow: auto; }
+    #results li { display: flex; gap: 6px; padding: 4px 0; border-bottom: 1px dashed #efe9e0; font-size: 12.5px; }
+    #results li:last-child { border-bottom: 0; }
+    #results .mark { flex: none; width: 34px; text-align: center; border-radius: 6px; font-size: 11px; font-weight: 800; padding: 1px 0; align-self: flex-start; margin-top: 1px; }
+    #results li.pass .mark { background: var(--okbg); color: var(--ok); }
+    #results li.fail .mark { background: var(--badbg); color: var(--bad); }
+    #results li.fail .tname { color: var(--bad); font-weight: 700; }
+    #results .tname { flex: 0 1 auto; }
+    #results .detail { color: var(--muted); font-size: 11.5px; flex: 1 1 120px; }
+    .frame-panel { padding: 10px; }
+    .frame-wrap { overflow: auto; max-height: 86vh; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    iframe { display: block; border: 0; width: 1280px; height: 900px; }
+    .note { font-size: 11.5px; color: var(--muted); margin: 8px 2px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>강아지 사료 계산기 회귀 점검 <span class="tag">noindex · 내부 점검용</span></h1>
+    <div class="tools">
+      <button type="button" id="run-btn" class="primary">전체 점검 다시 실행</button>
+      <button type="button" id="view-desktop">데스크톱 1280px</button>
+      <button type="button" id="view-mobile">모바일 390px</button>
+    </div>
+  </header>
+  <main>
+    <section class="panel" aria-label="점검 결과">
+      <p id="summary">아직 실행 전</p>
+      <p id="stamp"></p>
+      <ol id="results"></ol>
+      <p class="note">이 페이지는 검색엔진에 노출되지 않습니다(noindex + robots.txt Disallow). 같은 출처의 실제 계산기 화면을 iframe으로 불러와 DOM·계산값·저장소·PWA·레이아웃을 자동 검증합니다.</p>
+    </section>
+    <section class="panel frame-panel" aria-label="계산기 미리보기">
+      <div class="frame-wrap">
+        <iframe id="app-frame" src="../" title="강아지 사료 칼로리 계산기 라이브 화면" width="1280" height="900"></iframe>
+      </div>
+    </section>
+  </main>
+  <script src="regression.js"></script>
+</body>
+</html>

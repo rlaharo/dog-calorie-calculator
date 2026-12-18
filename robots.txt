@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /dog-calorie-calculator/tests/
 
 Sitemap: https://rlaharo.github.io/dog-calorie-calculator/sitemap.xml
