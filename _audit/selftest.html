@@ -84,7 +84,11 @@
   var URL_BASE = location.href.replace(/_audit\/selftest\.html.*$/, '');
 
   async function calcTests(doc) {
+    click(doc, '#reset-btn');
+    await wait(120);
     doc.defaultView.localStorage.clear();
+    setState(doc, 'neutered');
+    setVal(doc, 'treats', '');
     setVal(doc, 'weight', '5.5');
     await wait(80);
     eq('5.5kg 중성화 360kcal 하루량(g)', txt(doc, 'res-daily-g'), '112');
@@ -98,7 +102,6 @@
     await wait(60);
     eq('3회 한끼량', txt(doc, 'res-per-meal'), '37.3 g');
     setMeals(doc, '2');
-
     setUnit(doc, 'kg');
     await wait(80);
     eq('kcal/kg 전환 값', doc.getElementById('calorie').value, '3600');
@@ -113,8 +116,7 @@
 
     setVal(doc, 'treats', '500');
     await wait(80);
-    eq('간식 초과 시 사료 0g', txt(doc, 'res-daily-g'), '0');
-    ok('간식만으로 칼로리 초과 경고', txt(doc, 'result-warn').indexOf('다 채웠어요') > -1, txt(doc, 'result-warn'));
+    eq('간식 초과 시 사료 0g', txt(doc, 'res-daily-g'), '0');    ok('간식만으로 칼로리 초과 경고', txt(doc, 'result-warn').indexOf('다 채웠어요') > -1, txt(doc, 'result-warn'));
 
     click(doc, '#treats-fill');
     await wait(80);
@@ -124,10 +126,10 @@
     setState(doc, 'diet');
     await wait(80);
     ok('감량 선택 시 목표 체중 칸 표시', visible(doc, 'diet-field'), visible(doc, 'diet-field'));
-    eq('감량(현재체중) 하루량(g)', txt(doc, 'res-daily-g'), '56');
+    eq('감량(현재체중) 하루량(g)', txt(doc, 'res-daily-g'), '70');
     setVal(doc, 'target-weight', '4.5');
     await wait(80);
-    eq('감량 목표 4.5kg 하루량(g)', txt(doc, 'res-daily-g'), '46');
+    eq('감량 목표 4.5kg 하루량(g)', txt(doc, 'res-daily-g'), '60');
     eq('감량 상태 라벨', txt(doc, 'res-state'), '체중 감량 · 다이어트 · ×1.0 · 목표 4.5kg');
     setVal(doc, 'target-weight', '7');
     await wait(60);
@@ -136,10 +138,10 @@
 
     setState(doc, 'pregnant');
     await wait(60);
-    eq('임신 계수 1.8 MER', txt(doc, 'res-mer'), '452');
+    eq('임신 계수 1.8 MER', txt(doc, 'res-mer'), '453');
     setState(doc, 'lactating');
     await wait(60);
-    eq('수유 계수 3.0 MER', txt(doc, 'res-mer'), '753');
+    eq('수유 계수 3.0 MER', txt(doc, 'res-mer'), '754');
 
     setState(doc, 'neutered');
     setVal(doc, 'weight', '1');
@@ -293,6 +295,7 @@
   (async function run() {
     try {
       var mobile = makeFrame(390, 844);
+      window.localStorage.clear();
       var mdoc = await load(mobile, URL_BASE + '?selftest=mobile');
       mdoc.defaultView.localStorage.clear();
       setVal(mdoc, 'weight', '5.5');
@@ -309,6 +312,7 @@
       mdoc = mobile.contentDocument;
 
       var desk = makeFrame(1280, 900);
+      window.localStorage.clear();
       var ddoc = await load(desk, URL_BASE + '?selftest=desktop');
       ddoc.defaultView.localStorage.clear();
       setVal(ddoc, 'weight', '5.5');

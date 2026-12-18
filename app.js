@@ -131,7 +131,7 @@ function coupangHref(food) {
     return nf.format(rounded);
   }
   function fmt1(n) { return nf1.format(n); }
-  function fmtG(n) { return n < 10 ? nf1.format(n) : nf.format(Math.round(n)); }
+  function fmtG(n) { return (!isFinite(n) || n === 0) ? '0' : (n < 10 ? nf1.format(n) : nf.format(Math.round(n))); }
   function plainNum(n) { return String(Math.round(n * 100) / 100); }
 
   function checkedValue(name) {
