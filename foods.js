@@ -129,13 +129,13 @@ window.DOG_FOODS = [
     "name": "사이언스 다이어트 어덜트 스몰&미니",
     "brandEn": "Hill's Science Diet",
     "kcalPer100g": 369.9,
-    "protein": 20.5,
-    "fat": 11.5,
-    "basis": "asFed",
+    "protein": 25,
+    "fat": 15.3,
+    "basis": "DM",
     "category": "건사료",
     "tags": ["닭고기", "곡물"],
-    "note": "소형견 일상식.",
-    "source": "https://petfood.best/foods/1838"
+    "note": "소형견 일상식. 성분은 건물 기준.",
+    "source": "https://www.hillspet.co.kr/dog-food/science-diet-adult-small-paws-breed-dry"
   },
   {
     "id": "hills-puppy-small-mini",
