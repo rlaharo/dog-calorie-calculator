@@ -687,8 +687,12 @@
       testFilters();
       testCompareDM();
     }).then(function () {
-      // 프로필 테스트는 localStorage 초기 상태에서 시작해야 하므로 계산기 상태만 비우고 진행
-      try { win.localStorage.removeItem('dogcal.profiles.v1'); win.localStorage.removeItem('dogcal.v1'); } catch (e) { }
+      // 프로필 테스트는 localStorage 초기 상태에서 시작해야 하므로 저장소를 비우고 두 번 새로고침해
+      // 이전 페이지의 지연 저장 타이머가 되살아나지 않게 한다.
+      try { win.localStorage.clear(); } catch (e) { }
+      return reloadFrame();
+    }).then(function () {
+      try { win.localStorage.clear(); } catch (e) { }
       return reloadFrame();
     }).then(function () {
       return testProfiles();

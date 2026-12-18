@@ -2013,7 +2013,9 @@ function coupangHref(food) {
       return {
         lastResult: lastResult,
         compareBasis: compareBasis,
-        profiles: profileState.list.map(function (p) { return { id: p.id, name: p.name, w: p.w, b: p.b, s: p.s, f: p.f }; }),
+        profiles: profileState.list.map(function (p) {
+          return { id: p.id, name: p.name, w: p.w, s: p.s, b: p.b, c: p.c, u: p.u, m: p.m, t: p.t, g: p.g, f: p.f };
+        }),
         activeId: profileState.activeId,
         selectedId: feedState.selectedId,
         compare: compareState.slice(),
