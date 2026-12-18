@@ -1208,16 +1208,6 @@ function coupangHref(food) {
         ctx.fillText('rlaharo.github.io/dog-calorie-calculator', 972, 150);
         ctx.textAlign = 'left';
 
-        if (mascot) {
-          ctx.save();
-          ctx.beginPath(); ctx.arc(892, 300, 86, 0, Math.PI * 2); ctx.closePath();
-          ctx.fillStyle = '#FFF3EA'; ctx.fill(); ctx.clip();
-          ctx.drawImage(mascot, 806, 214, 172, 172);
-          ctx.restore();
-          ctx.lineWidth = 4; ctx.strokeStyle = '#F2D9A7';
-          ctx.beginPath(); ctx.arc(892, 300, 86, 0, Math.PI * 2); ctx.stroke();
-        }
-
         var active = getActiveProfile();
         var dogName = (active && active.name) ? active.name : '우리 아이';
         ctx.fillStyle = '#2B211C'; font(800, 46);
@@ -1239,6 +1229,17 @@ function coupangHref(food) {
         ctx.fillStyle = '#F1D7C5'; font(600, 28);
         ctx.fillText('한 끼 ' + fmtG(d.perMealG) + ' g × ' + d.meals + '회' +
           (d.treatKcal > 0 ? ' · 간식 ' + fmtInt(d.treatKcal) + ' kcal 반영' : ''), 150, 598);
+
+        // 마스코트 (히어로 블록 위에 그려 겹침 방지)
+        if (mascot) {
+          ctx.save();
+          ctx.beginPath(); ctx.arc(896, 278, 72, 0, Math.PI * 2); ctx.closePath();
+          ctx.fillStyle = '#FFF3EA'; ctx.fill(); ctx.clip();
+          ctx.drawImage(mascot, 824, 206, 144, 144);
+          ctx.restore();
+          ctx.lineWidth = 4; ctx.strokeStyle = '#F2D9A7';
+          ctx.beginPath(); ctx.arc(896, 278, 72, 0, Math.PI * 2); ctx.stroke();
+        }
 
         var tiles = [
           { label: '기초대사량 (RER)', value: fmtInt(d.rer), unit: 'kcal', bg: '#FFF9F3', line: '#EADCD0', ink: '#2B211C' },

@@ -2,7 +2,7 @@
    · 네트워크 우선(network-first): 온라인이면 항상 최신 파일을 받고 캐시를 갱신
    · 오프라인이거나 요청 실패 시 캐시 → 없으면 index.html로 폴백
    · 외부 도메인(쿠팡 파트너스, Supabase 의견함 등)은 건드리지 않음 */
-var CACHE_NAME = 'dogcal-static-v20261218e';
+var CACHE_NAME = 'dogcal-static-v20261218f';
 var PRECACHE = [
   './',
   './index.html',
